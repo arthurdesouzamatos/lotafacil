@@ -1,0 +1,53 @@
+<section class="mx-auto max-w-3xl rounded-xl bg-white p-6 shadow">
+  <h1 class="text-2xl font-bold text-gray-900">Escolher lotação</h1>
+  <p class="mt-1 text-sm text-gray-600">
+    Selecione suas opções em ordem de preferência.
+  </p>
+
+  <div class="mt-6 space-y-4">
+    <div>
+      <label class="mb-1 block text-sm font-medium text-gray-700">1ª opção</label>
+      <select [(ngModel)]="primeiraOpcao" name="primeiraOpcao"
+              class="w-full rounded-lg border px-3 py-2">
+        <option value="">Selecione</option>
+        @for (l of lotacoes; track l.id) {
+          <option [value]="l.id">{{ l.nome }} — {{ l.municipio }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label class="mb-1 block text-sm font-medium text-gray-700">2ª opção</label>
+      <select [(ngModel)]="segundaOpcao" name="segundaOpcao"
+              class="w-full rounded-lg border px-3 py-2">
+        <option value="">Selecione</option>
+        @for (l of lotacoes; track l.id) {
+          <option [value]="l.id">{{ l.nome }} — {{ l.municipio }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label class="mb-1 block text-sm font-medium text-gray-700">3ª opção</label>
+      <select [(ngModel)]="terceiraOpcao" name="terceiraOpcao"
+              class="w-full rounded-lg border px-3 py-2">
+        <option value="">Selecione</option>
+        @for (l of lotacoes; track l.id) {
+          <option [value]="l.id">{{ l.nome }} — {{ l.municipio }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (mensagem) {
+    <p class="mt-4 text-sm font-medium text-blue-700">{{ mensagem }}</p>
+  }
+
+  <button
+    (click)="salvar()"
+    [disabled]="carregando"
+    class="mt-6 w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+  >
+    {{ carregando ? 'Salvando...' : 'Confirmar escolhas' }}
+  </button>
+</section>
