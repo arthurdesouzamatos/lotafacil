@@ -7,6 +7,9 @@
         ocupa a última vaga: se você está acima dela, entra direto (e essa pessoa vai para a fila); se está
         abaixo, entra na fila e assume a vaga quando alguém à sua frente desistir ou trocar.
       </p>
+      <a routerLink="/aluno/escolhidas" class="mt-2 inline-block text-sm font-semibold text-blue-700 hover:underline">
+        Ver as lotações já escolhidas e quem está nelas →
+      </a>
     </div>
     @if (alunoService.situacao(); as s) {
       @if (s.aluno.situacao === 'observador') {
@@ -40,7 +43,7 @@
       <app-tabela-lotacoes
         [lotacoes]="lotacoes()"
         [modo]="alunoService.situacao()?.lotacaoAtual ? 'trocar' : 'escolher'"
-        [ocupado]="ocupado()"
+        [ocupado]="bloqueado()"
         (acao)="executar($event)"
       />
     }

@@ -28,7 +28,7 @@
           <p class="text-sm text-gray-600">
             {{ s.lotacaoAtual.ocupadas }}/{{ s.lotacaoAtual.vagas }} vagas ocupadas · {{ s.lotacaoAtual.naFila }} na fila
           </p>
-          <button (click)="executar({ tipo: 'desistir', lotacao: s.lotacaoAtual })" [disabled]="ocupado()"
+          <button (click)="executar({ tipo: 'desistir', lotacao: s.lotacaoAtual })" [disabled]="bloqueado()"
                   class="mt-3 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">
             Desistir desta lotação (sem trocar)
           </button>
@@ -40,7 +40,7 @@
             @for (p of pedidos(); track p.lotacao.id) {
               <li class="flex items-center justify-between gap-2 text-sm">
                 <span><strong>{{ p.lotacao.unidade }}</strong> — {{ p.posicaoFila }}º na fila</span>
-                <button (click)="executar({ tipo: 'remover', lotacao: p.lotacao })" [disabled]="ocupado()"
+                <button (click)="executar({ tipo: 'remover', lotacao: p.lotacao })" [disabled]="bloqueado()"
                         class="text-xs font-semibold text-red-600 hover:underline disabled:opacity-50">Cancelar</button>
               </li>
             } @empty {
@@ -62,7 +62,7 @@
         @if (carregando()) {
           <p class="text-gray-500">Carregando lotações...</p>
         } @else {
-          <app-tabela-lotacoes [lotacoes]="outras()" modo="trocar" [ocupado]="ocupado()" (acao)="executar($event)" />
+          <app-tabela-lotacoes [lotacoes]="outras()" modo="trocar" [ocupado]="bloqueado()" (acao)="executar($event)" />
         }
       </div>
     </section>

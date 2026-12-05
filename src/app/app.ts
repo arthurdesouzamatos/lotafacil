@@ -13,7 +13,8 @@ export class App {
   private router = inject(Router);
 
   sair(): void {
+    const eraAdmin = this.auth.visualizando() !== null;
     this.auth.logout();
-    this.router.navigate(['/login']);
+    this.router.navigate([eraAdmin ? '/admin/alunos' : '/login']);
   }
 }

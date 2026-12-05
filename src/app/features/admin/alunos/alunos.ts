@@ -54,7 +54,7 @@ export class Alunos implements OnInit {
 
   resetarSenha(a: AlunoAdmin): void {
     const texto =
-      `Resetar a senha de ${a.nome} (matrícula ${a.matricula})?\n\n` +
+      `Resetar a senha de ${a.nome} (inscrição ${a.matricula})?\n\n` +
       'A pessoa sai do sistema e precisa cadastrar o CPF de novo. As escolhas de lotação são mantidas.';
     if (!confirm(texto)) return;
     this.executar(a, 'resetar-senha', `Senha de ${a.nome} resetada. Avise para cadastrar de novo.`);
@@ -83,6 +83,18 @@ export class Alunos implements OnInit {
       'A pessoa perde a lotação e as escolhas, sai da ordem de escolha e quem estava abaixo sobe uma posição.';
     if (!confirm(texto)) return;
     this.executar(a, 'tornar-observador', `${a.nome} agora é observador(a). A classificação foi recalculada.`);
+  }
+
+  /** Abre as páginas do candidato como ele as vê (só leitura). */
+  verComo(a: AlunoAdmin): void {
+    this.ocupado.set(true);
+    this.auth.verComo(a.id).subscribe({
+      next: () => this.router.navigate(['/aluno']),
+      error: (e) => {
+        this.ocupado.set(false);
+        this.erro.set(mensagemDeErro(e));
+      }
+    });
   }
 
   sair(): void {

@@ -1,7 +1,8 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Lotacao } from '../../../core/services/lotacao';
 import { Aluno } from '../../../core/services/aluno';
+import { Auth } from '../../../core/services/auth';
 import { LotacaoModel } from '../../../core/models/lotacao.model';
 import { mensagemDeErro, textoDesistencia } from '../../../core/auth-http';
 import { AcaoLotacao, TabelaLotacoes } from '../../../shared/tabela-lotacoes/tabela-lotacoes';
@@ -19,6 +20,9 @@ export class EscolherLotacao implements OnInit {
   readonly lotacoes = signal<LotacaoModel[]>([]);
   readonly carregando = signal(true);
   readonly ocupado = signal(false);
+  private auth = inject(Auth);
+  /** Também bloqueia quando a administração só está vendo como o candidato. */
+  readonly bloqueado = computed(() => this.ocupado() || this.auth.visualizando() !== null);
   readonly mensagem = signal('');
   readonly erro = signal('');
 

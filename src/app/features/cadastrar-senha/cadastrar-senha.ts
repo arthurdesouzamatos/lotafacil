@@ -6,8 +6,8 @@ import { Auth } from '../../core/services/auth';
 import { cpfValido, mascararCpf, mensagemDeErro } from '../../core/auth-http';
 
 /**
- * Cadastro de senha: o sistema não conhece os CPFs. O aluno informa a
- * matrícula (nº de inscrição) e o CPF, e o CPF passa a ser a senha.
+ * Cadastro de senha: o sistema não conhece os CPFs. O aluno informa o nº de
+ * inscrição (ou o nome completo) e o CPF, e o CPF passa a ser a senha.
  */
 @Component({
   selector: 'app-cadastrar-senha',
@@ -16,9 +16,9 @@ import { cpfValido, mascararCpf, mensagemDeErro } from '../../core/auth-http';
 })
 export class CadastrarSenha {
   private auth = inject(Auth);
-  private campoMatricula = viewChild<ElementRef<HTMLInputElement>>('campoMatricula');
+  private campoIdentificador = viewChild<ElementRef<HTMLInputElement>>('campoIdentificador');
 
-  matricula = '';
+  identificador = '';
   cpf = '';
   cpfConfirmacao = '';
   readonly carregando = signal(false);
@@ -35,12 +35,12 @@ export class CadastrarSenha {
 
   cadastrar(): void {
     this.erro.set('');
-    if (!this.matricula.trim()) return this.erro.set('Informe a sua matrícula.');
+    if (!this.identificador.trim()) return this.erro.set('Informe o seu nº de inscrição ou o seu nome completo.');
     if (!cpfValido(this.cpf)) return this.erro.set('CPF inválido. Confira os números.');
     if (this.cpf !== this.cpfConfirmacao) return this.erro.set('Os dois CPFs digitados não são iguais.');
 
     this.carregando.set(true);
-    this.auth.cadastrarSenha(this.matricula.trim(), this.cpf).subscribe({
+    this.auth.cadastrarSenha(this.identificador.trim(), this.cpf).subscribe({
       next: (r) => {
         this.carregando.set(false);
         this.confirmado.set(r);
@@ -49,8 +49,7 @@ export class CadastrarSenha {
         this.carregando.set(false);
         this.erro.set(mensagemDeErro(e));
         if (e instanceof HttpErrorResponse && e.status === 404) {
-          this.matricula = '';
-          setTimeout(() => this.campoMatricula()?.nativeElement.focus());
+          setTimeout(() => this.campoIdentificador()?.nativeElement.select());
         }
       }
     });

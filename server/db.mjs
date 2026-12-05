@@ -83,6 +83,25 @@ db.exec(`
 
 export const soDigitos = (s) => String(s ?? '').replace(/\D/g, '');
 
+/** Nome para comparação: sem acentos, minúsculo e com um espaço só entre as palavras. */
+export const normalizarNome = (s) =>
+  String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/**
+ * Encontra o aluno pelo nº de inscrição (só números) ou pelo nome completo
+ * (sem diferenciar acentos nem maiúsculas). Devolve a linha do banco ou undefined.
+ */
+export function acharAluno(identificador) {
+  const texto = String(identificador ?? '').trim();
+  if (!texto) return undefined;
+  if (/^[\d.\-\s]+$/.test(texto)) {
+    return db.prepare('SELECT * FROM alunos WHERE matricula = ?').get(soDigitos(texto));
+  }
+  const nome = normalizarNome(texto);
+  const achados = db.prepare('SELECT * FROM alunos').all().filter((a) => normalizarNome(a.nome) === nome);
+  return achados.length === 1 ? achados[0] : undefined;
+}
+
 /** Confere os dígitos verificadores do CPF. */
 export function cpfValido(cpf) {
   const d = soDigitos(cpf);

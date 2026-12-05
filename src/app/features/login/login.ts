@@ -15,7 +15,7 @@ export class Login {
   private auth = inject(Auth);
 
   /** Vem preenchida quando o aluno chega da página de cadastro de senha. */
-  matricula = inject(ActivatedRoute).snapshot.queryParamMap.get('matricula') ?? '';
+  identificador = inject(ActivatedRoute).snapshot.queryParamMap.get('inscricao') ?? '';
   cpf = '';
   readonly carregando = signal(false);
   readonly erro = signal('');
@@ -26,12 +26,12 @@ export class Login {
 
   entrar(): void {
     this.erro.set('');
-    if (!this.matricula.trim() || this.cpf.replace(/\D/g, '').length !== 11) {
-      this.erro.set('Informe a matrícula e o CPF completo (11 dígitos).');
+    if (!this.identificador.trim() || this.cpf.replace(/\D/g, '').length !== 11) {
+      this.erro.set('Informe o nº de inscrição (ou o nome completo) e o CPF completo (11 dígitos).');
       return;
     }
     this.carregando.set(true);
-    this.auth.login(this.matricula.trim(), this.cpf).subscribe({
+    this.auth.login(this.identificador.trim(), this.cpf).subscribe({
       next: () => this.router.navigate(['/aluno']),
       error: (e) => {
         this.carregando.set(false);

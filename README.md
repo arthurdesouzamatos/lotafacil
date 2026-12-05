@@ -28,6 +28,8 @@ Dê dois cliques em **`iniciar-online.bat`**. O script:
 Deixe a janela aberta; para parar, feche-a. **O link muda a cada reinício** (é o túnel gratuito, sem conta). Para ter um link fixo, é preciso uma conta na Cloudflare com domínio próprio, ou na ngrok.
 Requer o `cloudflared` (`winget install Cloudflare.cloudflared`). Os logs ficam em `server/data/logs/`.
 
+**Notificações:** o notebook mostra uma notificação do Windows quando alguém entra, cadastra a senha, escolhe, troca, desiste ou entra na fila de uma lotação. Também avisa quem foi afetado em cascata, ou seja, quem assumiu uma vaga liberada ou perdeu a vaga e foi para a fila. Avisos que chegam juntos viram uma notificação só. Todos os eventos ficam também em `server/data/logs/api.log`, nas linhas `[evento]`. Para desligar as notificações, defina `LOTAFACIL_NOTIFICAR=0`.
+
 **Em outro computador** (ex.: um notebook): copie a pasta do projeto, sem `node_modules` nem `dist`, e rode uma vez o **`preparar-computador.bat`**. Ele instala o Node e o `cloudflared` se faltarem, instala as dependências, compila o site e, se você aceitar, faz o notebook continuar ligado com a tampa fechada quando estiver na tomada. Depois é só usar o `iniciar-online.bat`.
 
 ## Dados e acesso

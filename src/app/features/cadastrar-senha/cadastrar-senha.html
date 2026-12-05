@@ -4,12 +4,13 @@
     <div class="mt-4 rounded-lg bg-green-50 p-4 text-green-900">
       <p class="font-semibold">Sua senha é o seu CPF.</p>
       <p class="mt-1 text-sm">
-        Para entrar, use a matrícula <strong>{{ c.matricula }}</strong> e digite o seu CPF no campo de senha.
+        Para entrar, use o nº de inscrição <strong>{{ c.matricula }}</strong> (ou o seu nome completo) e
+        digite o seu CPF no campo de senha.
       </p>
     </div>
     <a
       routerLink="/login"
-      [queryParams]="{ matricula: c.matricula }"
+      [queryParams]="{ inscricao: c.matricula }"
       class="mt-6 block w-full rounded-lg bg-blue-600 px-4 py-2 text-center font-semibold text-white hover:bg-blue-700"
     >
       Ir para o login
@@ -17,19 +18,22 @@
   } @else {
     <h1 class="text-2xl font-bold text-gray-900">Cadastrar senha</h1>
     <p class="mt-1 text-sm text-gray-600">
-      Informe a sua matrícula (nº de inscrição do concurso) e o seu CPF. O CPF será a sua senha.
+      Informe o seu número de inscrição do concurso <strong>ou</strong> o seu nome completo, e o seu CPF.
+      O CPF será a sua senha.
     </p>
 
     <form (ngSubmit)="cadastrar()" class="mt-6 space-y-4">
       <div>
-        <label for="matricula" class="mb-1 block text-sm font-medium text-gray-700">Matrícula</label>
+        <label for="identificador" class="mb-1 block text-sm font-medium text-gray-700">
+          Nº de inscrição ou nome completo
+        </label>
         <input
-          #campoMatricula
-          id="matricula"
-          [(ngModel)]="matricula"
-          name="matricula"
+          #campoIdentificador
+          id="identificador"
+          [(ngModel)]="identificador"
+          name="identificador"
           type="text"
-          inputmode="numeric"
+          placeholder="Ex.: 14890 ou Maria da Silva Souza"
           required
           class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
         />

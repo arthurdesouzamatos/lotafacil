@@ -1,6 +1,7 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Aluno } from '../../../core/services/aluno';
+import { Auth } from '../../../core/services/auth';
 import { EscolhaModel } from '../../../core/models/escolha.model';
 import { formatarSoma, mensagemDeErro, textoDesistencia } from '../../../core/auth-http';
 
@@ -13,6 +14,9 @@ import { formatarSoma, mensagemDeErro, textoDesistencia } from '../../../core/au
 export class Painel implements OnInit {
   protected alunoService = inject(Aluno);
   readonly ocupado = signal(false);
+  /** Também bloqueia quando a administração só está vendo como o candidato. */
+  private auth = inject(Auth);
+  readonly bloqueado = computed(() => this.ocupado() || this.auth.visualizando() !== null);
   readonly erro = signal('');
   readonly formatarSoma = formatarSoma;
 

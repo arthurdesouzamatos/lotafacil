@@ -32,3 +32,17 @@ export interface LotacaoModel {
   corte: Corte | null;
   minhaSituacao?: SituacaoNaLotacao;
 }
+
+/** Candidato que está dentro da vaga de uma lotação. */
+export interface CandidatoNaLotacao {
+  id: number;
+  classificacao: number;
+  nome: string;
+  tipoVaga: string;
+  soma: number;
+}
+
+/** Lotação que alguém já ocupa, com quem está dentro das vagas. */
+export interface LotacaoEscolhida extends LotacaoModel {
+  ocupantes: CandidatoNaLotacao[];
+}

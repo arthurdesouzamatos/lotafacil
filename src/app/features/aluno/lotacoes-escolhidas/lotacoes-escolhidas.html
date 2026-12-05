@@ -1,0 +1,75 @@
+<section class="rounded-xl bg-white p-6 shadow">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Lotações escolhidas</h1>
+      <p class="mt-1 max-w-2xl text-sm text-gray-600">
+        As lotações que já foram escolhidas e quem está <strong>dentro das vagas</strong> de cada uma, pela
+        ordem de classificação. Quem está só na fila não aparece aqui.
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <a routerLink="/aluno/lotacoes" class="rounded-lg border border-blue-600 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50">
+        Todas as lotações
+      </a>
+      <button (click)="atualizar()" [disabled]="carregando()"
+              class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-50">
+        Atualizar
+      </button>
+    </div>
+  </div>
+
+  <input
+    [ngModel]="busca()"
+    (ngModelChange)="busca.set($event)"
+    placeholder="Buscar unidade ou candidato..."
+    class="mt-4 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none sm:max-w-xs"
+  />
+
+  @if (erro()) {
+    <p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ erro() }}</p>
+  }
+
+  @if (carregando() && !lotacoes().length) {
+    <p class="mt-6 text-gray-500">Carregando...</p>
+  } @else {
+    <p class="mt-4 text-sm text-gray-500">
+      {{ lotacoes().length }} {{ lotacoes().length === 1 ? 'lotação escolhida' : 'lotações escolhidas' }}
+    </p>
+
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      @for (l of filtradas(); track l.id) {
+        @let cheia = l.ocupadas >= l.vagas;
+        <article class="rounded-lg border border-gray-200 p-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="font-semibold text-gray-900">{{ l.unidade }}</h2>
+              <p class="text-xs text-gray-500">{{ l.departamento }}</p>
+            </div>
+            <span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold"
+                  [class.bg-red-100]="cheia" [class.text-red-700]="cheia"
+                  [class.bg-green-100]="!cheia" [class.text-green-800]="!cheia">
+              {{ l.ocupadas }}/{{ l.vagas }} {{ cheia ? 'cheia' : 'ocupadas' }}
+            </span>
+          </div>
+
+          <ol class="mt-3 divide-y divide-gray-100 text-sm">
+            @for (c of l.ocupantes; track c.id) {
+              <li class="flex items-center gap-2 py-1.5" [class.bg-blue-50]="c.id === meuId()" [class.font-semibold]="c.id === meuId()">
+                <span class="w-9 shrink-0 text-right text-gray-500">{{ c.classificacao }}º</span>
+                <span class="flex-1">{{ c.nome }}@if (c.id === meuId()) { <span class="text-blue-700"> (você)</span> }</span>
+                @if (c.tipoVaga !== 'AC') {
+                  <span class="rounded bg-gray-100 px-1.5 text-xs text-gray-600">{{ c.tipoVaga }}</span>
+                }
+                <span class="w-14 shrink-0 text-right text-xs text-gray-500">{{ formatarSoma(c.soma) }}</span>
+              </li>
+            }
+          </ol>
+        </article>
+      } @empty {
+        <p class="text-gray-500 md:col-span-2">
+          {{ lotacoes().length ? 'Nada encontrado para essa busca.' : 'Ninguém escolheu lotação ainda.' }}
+        </p>
+      }
+    </div>
+  }
+</section>

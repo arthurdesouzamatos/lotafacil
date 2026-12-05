@@ -5,10 +5,11 @@ import { join, dirname, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   db, popularSeVazio, segredo, soDigitos, cpfValido, gerarHash, conferirHash,
-  prepararSenhaAdmin, conferirSenhaAdmin, garantirObservadores
+  prepararSenhaAdmin, conferirSenhaAdmin, garantirObservadores, acharAluno, normalizarNome
 } from './db.mjs';
 import { calcularAlocacao } from './alocacao.mjs';
 import { classificar, posicaoSimulada } from './classificacao.mjs';
+import { notificar } from './notificacao.mjs';
 
 const PORTA = Number(process.env.PORT ?? 3000);
 const VALIDADE_TOKEN_MS = 8 * 60 * 60 * 1000;
@@ -20,7 +21,8 @@ garantirObservadores();
 prepararSenhaAdmin();
 const SEGREDO = segredo();
 
-// ---------- token: "<aluno id | admin>.<versão>.<expira>.<assinatura>" ----------
+// ---------- token: "<aluno id | v<aluno id> | admin>.<versão>.<expira>.<assinatura>" ----------
+// "v<id>": a administração vendo as páginas como o aluno, só para leitura.
 function assinar(dados) {
   return createHmac('sha256', SEGREDO).update(dados).digest('base64url');
 }
@@ -29,7 +31,7 @@ function emitirToken(sujeito, versao = 0) {
   return `${dados}.${assinar(dados)}`;
 }
 function lerToken(req) {
-  const m = /^Bearer (\d+|admin)\.(\d+)\.(\d+)\.([\w-]+)$/.exec(req.headers.authorization ?? '');
+  const m = /^Bearer (\d+|v\d+|admin)\.(\d+)\.(\d+)\.([\w-]+)$/.exec(req.headers.authorization ?? '');
   if (!m) return null;
   const [, sujeito, versao, exp, assinatura] = m;
   const esperada = Buffer.from(assinar(`${sujeito}.${versao}.${exp}`));
@@ -155,6 +157,21 @@ function minhaSituacao(alunoId) {
   };
 }
 
+/** Lotações que alguém ocupa, com quem está dentro das vagas (a fila não entra). */
+function lotacoesEscolhidas() {
+  const est = estado();
+  const candidato = (a) => ({
+    id: a.id, classificacao: a.classificacao, nome: a.nome, tipoVaga: a.tipoVaga, soma: a.soma
+  });
+  return est.lotacoes
+    .map((l) => {
+      const r = est.resumo.get(l.id);
+      return { ...lotacaoPublica(l, est), ocupantes: r.ocupantes.map(candidato) };
+    })
+    .filter((l) => l.ocupantes.length > 0)
+    .sort((a, b) => b.ocupadas - a.ocupadas || a.unidade.localeCompare(b.unidade, 'pt-BR'));
+}
+
 function alunosParaAdmin() {
   const est = estado();
   const porId = new Map(est.lotacoes.map((l) => [l.id, l]));
@@ -212,6 +229,59 @@ function salvarLista(alunoId, lista) {
   }
 }
 
+// ---------- avisos (notificações no computador que hospeda) ----------
+function quem(a) {
+  return a.situacao === 'observador' ? `${a.nome} (observador)` : `${a.nome} (${a.classificacao}º)`;
+}
+
+/**
+ * Executa uma mudança nas escolhas do aluno e avisa o que aconteceu: com ele
+ * e com quem foi afetado em cascata (assumiu a vaga liberada ou foi para a fila).
+ */
+function mudarEAvisar(alunoId, mudar) {
+  const antes = estado();
+  mudar(antes);
+  const depois = estado();
+  const nomeLotacao = new Map(depois.lotacoes.map((l) => [l.id, l.unidade]));
+  const eu = depois.todos.find((a) => a.id === alunoId);
+  const deAntes = antes.alocacaoDe.get(alunoId);
+  const deDepois = depois.alocacaoDe.get(alunoId);
+  const listaAntes = antes.preferencias.get(alunoId) ?? [];
+  const listaDepois = depois.preferencias.get(alunoId) ?? [];
+
+  const avisos = [];
+  const novas = listaDepois.filter((id) => !listaAntes.includes(id));
+  const saiu = listaAntes.filter((id) => !listaDepois.includes(id));
+  if (deDepois !== deAntes && deDepois !== undefined) {
+    avisos.push(deAntes
+      ? `${quem(eu)} trocou ${nomeLotacao.get(deAntes)} por ${nomeLotacao.get(deDepois)}`
+      : `${quem(eu)} escolheu ${nomeLotacao.get(deDepois)}`);
+  } else if (deAntes !== undefined && deDepois === undefined) {
+    avisos.push(`${quem(eu)} desistiu de ${nomeLotacao.get(deAntes)}`);
+  }
+  for (const id of novas) {
+    if (id === deDepois) continue;
+    const pos = depois.resumo.get(id).fila.findIndex((a) => a.id === alunoId);
+    if (pos >= 0) avisos.push(`${quem(eu)} entrou na fila de ${nomeLotacao.get(id)} (${pos + 1}º)`);
+  }
+  for (const id of saiu) {
+    if (id === deAntes) continue;
+    avisos.push(`${quem(eu)} saiu de ${nomeLotacao.get(id)}`);
+  }
+  if (!avisos.length && listaAntes.join() !== listaDepois.join()) avisos.push(`${quem(eu)} reordenou as escolhas`);
+
+  // Efeito em cascata nos outros alunos.
+  for (const a of depois.alunos) {
+    if (a.id === alunoId) continue;
+    const x = antes.alocacaoDe.get(a.id);
+    const y = depois.alocacaoDe.get(a.id);
+    if (x === y) continue;
+    if (y !== undefined) avisos.push(`${quem(a)} assumiu a vaga em ${nomeLotacao.get(y)}`);
+    else avisos.push(`${quem(a)} perdeu a vaga em ${nomeLotacao.get(x)} e foi para a fila`);
+  }
+  avisos.forEach(notificar);
+}
+
 // ---------- HTTP ----------
 class ErroHttp extends Error {
   constructor(status, mensagem) {
@@ -241,6 +311,15 @@ async function lerCorpo(req) {
 function exigirAluno(req) {
   const t = lerToken(req);
   if (!t || t.sujeito === 'admin') throw new ErroHttp(401, 'Sessão expirada. Entre novamente.');
+  if (t.sujeito.startsWith('v')) {
+    // Administração vendo como o aluno: só leitura.
+    if (req.method !== 'GET') {
+      throw new ErroHttp(403, 'Você está vendo como o candidato (administração): não é possível alterar nada.');
+    }
+    const id = Number(t.sujeito.slice(1));
+    if (!db.prepare('SELECT 1 FROM alunos WHERE id = ?').get(id)) throw new ErroHttp(401, 'Sessão expirada.');
+    return id;
+  }
   const linha = db.prepare('SELECT versao_sessao, cpf_hash FROM alunos WHERE id = ?').get(Number(t.sujeito));
   // conta resetada pela administração: a sessão antiga deixa de valer
   if (!linha || !linha.cpf_hash || linha.versao_sessao !== t.versao) {
@@ -253,7 +332,8 @@ function exigirAdmin(req) {
   if (lerToken(req)?.sujeito !== 'admin') throw new ErroHttp(401, 'Sessão de administração expirada.');
 }
 
-const MSG_NAO_ENCONTRADO = 'Aluno não encontrado. Confira a matrícula e tente novamente.';
+const MSG_NAO_ENCONTRADO =
+  'Aluno não encontrado. Confira o número de inscrição ou digite o nome completo, como está na lista oficial.';
 
 function validarLista(ids) {
   if (!Array.isArray(ids) || !ids.every(Number.isInteger)) throw new ErroHttp(400, 'Lista inválida.');
@@ -266,11 +346,12 @@ async function api(req, res, caminho) {
   const metodo = req.method;
 
   if (metodo === 'POST' && caminho === '/api/login') {
-    const { matricula, cpf } = await lerCorpo(req);
-    const mat = soDigitos(matricula);
-    const chave = `${ipDe(req)}|${mat}`;
+    const corpo = await lerCorpo(req);
+    const identificador = corpo.identificador ?? corpo.matricula;
+    const { cpf } = corpo;
+    const chave = `${ipDe(req)}|${normalizarNome(identificador)}`;
     if (bloqueado(chave)) throw new ErroHttp(429, 'Muitas tentativas. Aguarde 15 minutos.');
-    const linha = db.prepare('SELECT id, cpf_hash, versao_sessao FROM alunos WHERE matricula = ?').get(mat);
+    const linha = acharAluno(identificador);
     if (!linha) {
       registrarFalha(chave);
       throw new ErroHttp(404, MSG_NAO_ENCONTRADO);
@@ -284,28 +365,31 @@ async function api(req, res, caminho) {
         'CPF incorreto. Se você cadastrou o CPF errado, peça à administração para resetar a sua conta.');
     }
     tentativas.delete(chave);
+    notificar(`${quem(linha)} entrou no sistema`);
     return responder(res, 200, { token: emitirToken(linha.id, linha.versao_sessao), ...minhaSituacao(linha.id) });
   }
 
-  // Cadastro de senha: a matrícula precisa existir e ainda não ter senha.
+  // Cadastro de senha: o aluno (nº de inscrição ou nome completo) precisa existir e ainda não ter senha.
   // A senha é o CPF informado pelo próprio aluno (o sistema não conhece os CPFs).
   if (metodo === 'POST' && caminho === '/api/cadastrar-senha') {
-    const { matricula, cpf } = await lerCorpo(req);
-    const mat = soDigitos(matricula);
+    const corpo = await lerCorpo(req);
+    const identificador = corpo.identificador ?? corpo.matricula;
+    const { cpf } = corpo;
     const chave = `cadastro|${ipDe(req)}`;
     if (bloqueado(chave)) throw new ErroHttp(429, 'Muitas tentativas. Aguarde 15 minutos.');
-    const linha = db.prepare('SELECT id, nome, matricula, cpf_hash FROM alunos WHERE matricula = ?').get(mat);
+    const linha = acharAluno(identificador);
     if (!linha) {
       registrarFalha(chave);
       throw new ErroHttp(404, MSG_NAO_ENCONTRADO);
     }
     if (linha.cpf_hash) {
       throw new ErroHttp(409,
-        'Esta matrícula já tem senha cadastrada. Se não foi você ou se errou o CPF, peça à administração para resetar a conta.');
+        'Este cadastro já tem senha. Se não foi você ou se errou o CPF, peça à administração para resetar a conta.');
     }
     if (!cpfValido(cpf)) throw new ErroHttp(400, 'CPF inválido. Confira os números.');
     db.prepare("UPDATE alunos SET cpf_hash = ?, cadastrado_em = datetime('now') WHERE id = ? AND cpf_hash IS NULL")
       .run(gerarHash(soDigitos(cpf)), linha.id);
+    notificar(`${quem(linha)} cadastrou a senha`);
     return responder(res, 200, { primeiroNome: linha.nome.split(' ')[0], matricula: linha.matricula });
   }
 
@@ -325,6 +409,13 @@ async function api(req, res, caminho) {
   if (caminho.startsWith('/api/admin/')) {
     exigirAdmin(req);
     if (metodo === 'GET' && caminho === '/api/admin/alunos') return responder(res, 200, alunosParaAdmin());
+
+    const ver = /^\/api\/admin\/alunos\/(\d+)\/ver-como$/.exec(caminho);
+    if (metodo === 'POST' && ver) {
+      const id = Number(ver[1]);
+      if (!db.prepare('SELECT 1 FROM alunos WHERE id = ?').get(id)) throw new ErroHttp(404, 'Aluno não encontrado.');
+      return responder(res, 200, { token: emitirToken(`v${id}`), ...minhaSituacao(id) });
+    }
 
     const r = /^\/api\/admin\/alunos\/(\d+)\/(resetar-senha|limpar-escolhas|incluir-na-lista|tornar-observador)$/.exec(caminho);
     if (metodo === 'POST' && r) {
@@ -363,12 +454,13 @@ async function api(req, res, caminho) {
 
   if (metodo === 'GET' && caminho === '/api/me') return responder(res, 200, minhaSituacao(alunoId));
   if (metodo === 'GET' && caminho === '/api/lotacoes') return responder(res, 200, lotacoesParaAluno(alunoId));
+  if (metodo === 'GET' && caminho === '/api/lotacoes/escolhidas') return responder(res, 200, lotacoesEscolhidas());
 
   // Substitui a lista inteira (usado para reordenar).
   if (metodo === 'PUT' && caminho === '/api/escolhas') {
     const { lotacaoIds } = await lerCorpo(req);
     validarLista(lotacaoIds);
-    salvarLista(alunoId, lotacaoIds);
+    mudarEAvisar(alunoId, () => salvarLista(alunoId, lotacaoIds));
     return responder(res, 200, minhaSituacao(alunoId));
   }
 
@@ -383,15 +475,15 @@ async function api(req, res, caminho) {
     const pos = atual ? lista.indexOf(atual) : lista.length;
     lista.splice(pos, 0, lotacaoId);
     validarLista(lista);
-    salvarLista(alunoId, lista);
+    mudarEAvisar(alunoId, () => salvarLista(alunoId, lista));
     return responder(res, 200, minhaSituacao(alunoId));
   }
 
   const m = /^\/api\/escolhas\/(\d+)$/.exec(caminho);
   if (metodo === 'DELETE' && m) {
     const lotacaoId = Number(m[1]);
-    const lista = (estado().preferencias.get(alunoId) ?? []).filter((id) => id !== lotacaoId);
-    salvarLista(alunoId, lista);
+    mudarEAvisar(alunoId, (est) =>
+      salvarLista(alunoId, (est.preferencias.get(alunoId) ?? []).filter((id) => id !== lotacaoId)));
     return responder(res, 200, minhaSituacao(alunoId));
   }
 

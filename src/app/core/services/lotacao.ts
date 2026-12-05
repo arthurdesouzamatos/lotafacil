@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { LotacaoModel } from '../models/lotacao.model';
+import { LotacaoEscolhida, LotacaoModel } from '../models/lotacao.model';
 
 @Injectable({ providedIn: 'root' })
 export class Lotacao {
@@ -9,5 +9,10 @@ export class Lotacao {
 
   listar(): Observable<LotacaoModel[]> {
     return this.http.get<LotacaoModel[]>('/api/lotacoes');
+  }
+
+  /** Só as lotações que alguém ocupa, com quem está dentro das vagas. */
+  escolhidas(): Observable<LotacaoEscolhida[]> {
+    return this.http.get<LotacaoEscolhida[]>('/api/lotacoes/escolhidas');
   }
 }

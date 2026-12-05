@@ -1,19 +1,22 @@
 <section class="mx-auto max-w-md rounded-xl bg-white p-6 shadow">
   <h1 class="text-2xl font-bold text-gray-900">Entrar</h1>
   <p class="mt-1 text-sm text-gray-600">
-    Use a sua matrícula (nº de inscrição do concurso) e o CPF que você cadastrou como senha.
+    Use o seu número de inscrição do concurso <strong>ou</strong> o seu nome completo, e o CPF que você
+    cadastrou como senha.
   </p>
 
   <form (ngSubmit)="entrar()" class="mt-6 space-y-4">
     <div>
-      <label for="matricula" class="mb-1 block text-sm font-medium text-gray-700">Matrícula</label>
+      <label for="identificador" class="mb-1 block text-sm font-medium text-gray-700">
+        Nº de inscrição ou nome completo
+      </label>
       <input
-        id="matricula"
-        [(ngModel)]="matricula"
-        name="matricula"
+        id="identificador"
+        [(ngModel)]="identificador"
+        name="identificador"
         type="text"
-        inputmode="numeric"
         autocomplete="username"
+        placeholder="Ex.: 14890 ou Maria da Silva Souza"
         required
         class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
       />
