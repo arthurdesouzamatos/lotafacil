@@ -1,1 +1,37 @@
-<p>home works!</p>
+<section class="mx-auto max-w-3xl text-center">
+  <h1 class="text-3xl font-bold text-gray-900">Escolha da lotação — OIP/PCCE 2026</h1>
+  <p class="mt-3 text-gray-600">
+    Veja as vagas remanescentes, a nota de corte de cada unidade e escolha sua lotação.
+    Quem está mais bem classificado tem prioridade.
+  </p>
+  <a
+    [routerLink]="auth.logado() ? '/aluno' : '/login'"
+    class="mt-6 inline-block rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700"
+  >
+    {{ auth.logado() ? 'Ir para minha situação' : 'Entrar com matrícula e CPF' }}
+  </a>
+</section>
+
+<section class="mx-auto mt-10 grid max-w-5xl gap-4 md:grid-cols-3">
+  <div class="rounded-xl bg-white p-5 shadow">
+    <h2 class="font-semibold text-gray-900">1. Prioridade pela classificação</h2>
+    <p class="mt-1 text-sm text-gray-600">
+      A ordem de escolha é a classificação final (nota do concurso + nota do curso de formação),
+      com a reserva de vagas para negros e PcD.
+    </p>
+  </div>
+  <div class="rounded-xl bg-white p-5 shadow">
+    <h2 class="font-semibold text-gray-900">2. Fila de espera</h2>
+    <p class="mt-1 text-sm text-gray-600">
+      Se a unidade estiver cheia com pessoas à sua frente, você entra na fila e assume a vaga
+      automaticamente quando alguém desistir ou trocar.
+    </p>
+  </div>
+  <div class="rounded-xl bg-white p-5 shadow">
+    <h2 class="font-semibold text-gray-900">3. Troca sem risco</h2>
+    <p class="mt-1 text-sm text-gray-600">
+      Já tem lotação? Peça troca para outra unidade sem perder a sua: ela só é liberada
+      quando a troca acontece.
+    </p>
+  </div>
+</section>

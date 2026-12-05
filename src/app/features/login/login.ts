@@ -1,27 +1,42 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Auth } from '../../core/services/auth';
+import { mascararCpf, mensagemDeErro } from '../../core/auth-http';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
 export class Login {
   private router = inject(Router);
+  private auth = inject(Auth);
 
-  matricula = '';
-  senha = '';
-  carregando = false;
+  /** Vem preenchida quando o aluno chega da página de cadastro de senha. */
+  matricula = inject(ActivatedRoute).snapshot.queryParamMap.get('matricula') ?? '';
+  cpf = '';
+  readonly carregando = signal(false);
+  readonly erro = signal('');
 
-  entrar() {
-    this.carregando = true;
+  formatarCpf(valor: string): void {
+    this.cpf = mascararCpf(valor);
+  }
 
-    // Provisório: depois será trocado pela chamada ao serviço Auth
-    setTimeout(() => {
-      this.carregando = false;
-      this.router.navigate(['/aluno']);
-    }, 800);
+  entrar(): void {
+    this.erro.set('');
+    if (!this.matricula.trim() || this.cpf.replace(/\D/g, '').length !== 11) {
+      this.erro.set('Informe a matrícula e o CPF completo (11 dígitos).');
+      return;
+    }
+    this.carregando.set(true);
+    this.auth.login(this.matricula.trim(), this.cpf).subscribe({
+      next: () => this.router.navigate(['/aluno']),
+      error: (e) => {
+        this.carregando.set(false);
+        this.erro.set(mensagemDeErro(e));
+      }
+    });
   }
 }

@@ -22,3 +22,12 @@ yarn-error.log
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+# Banco de dados e credenciais reais dos alunos (nunca versionar)
+/server/data/*.db
+/server/data/*.db-*
+
+
+# execução local (iniciar-online)
+server/data/backups/
+server/data/logs/
+link-atual.txt

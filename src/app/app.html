@@ -1,10 +1,16 @@
 <header class="bg-blue-700 text-white">
-  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4">
     <a routerLink="/" class="text-xl font-bold">LotaFácil</a>
 
-    <nav class="flex items-center gap-4">
-      <a routerLink="/aluno" class="hover:underline">Área do aluno</a>
-      <a routerLink="/login" class="hover:underline">Entrar</a>
+    <nav class="flex flex-wrap items-center gap-4 text-sm">
+      @if (auth.logado()) {
+        <a routerLink="/aluno" routerLinkActive="underline" [routerLinkActiveOptions]="{ exact: true }" class="hover:underline">Minha situação</a>
+        <a routerLink="/aluno/lotacoes" routerLinkActive="underline" class="hover:underline">Lotações</a>
+        <a routerLink="/aluno/trocar" routerLinkActive="underline" class="hover:underline">Trocar lotação</a>
+        <button (click)="sair()" class="rounded border border-white/50 px-3 py-1 hover:bg-white/10">Sair</button>
+      } @else {
+        <a routerLink="/login" class="rounded bg-white px-3 py-1 font-semibold text-blue-700">Entrar</a>
+      }
     </nav>
   </div>
 </header>

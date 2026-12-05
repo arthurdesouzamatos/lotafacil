@@ -1,0 +1,168 @@
+<div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+  <input
+    [ngModel]="busca()"
+    (ngModelChange)="busca.set($event)"
+    placeholder="Buscar unidade..."
+    class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none sm:max-w-xs"
+  />
+  <select
+    [ngModel]="departamento()"
+    (ngModelChange)="departamento.set($event)"
+    class="rounded-lg border border-gray-300 px-3 py-2"
+  >
+    <option value="">Todos os departamentos</option>
+    @for (d of departamentos(); track d) {
+      <option [value]="d">{{ d }}</option>
+    }
+  </select>
+  <label class="flex items-center gap-2 text-sm text-gray-700">
+    <input type="checkbox" [ngModel]="soComVaga()" (ngModelChange)="soComVaga.set($event)" />
+    Só com vaga livre
+  </label>
+</div>
+
+<!-- Pedaços usados tanto na tabela (computador) quanto nos cartões (celular) -->
+<ng-template #corteTpl let-l>
+  @if (l.corte) {
+    <span class="font-medium">{{ l.corte.classificacao }}º</span>
+    <span class="text-gray-500">({{ formatarSoma(l.corte.soma) }})</span>
+  } @else {
+    <span class="text-green-700">Sem corte</span>
+  }
+</ng-template>
+
+<ng-template #situacaoTpl let-s>
+  @switch (s?.status) {
+    @case ('alocado') {
+      <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">Sua lotação</span>
+    }
+    @case ('fila') {
+      <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">{{ s?.posicaoFila }}º na fila</span>
+    }
+    @case ('reserva') {
+      <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">Opção {{ s?.ordem }} (reserva)</span>
+    }
+    @case ('observador') {
+      @if (s?.posicaoFilaSeEscolher) {
+        <span class="text-xs text-gray-600">Simulação: {{ s?.posicaoFilaSeEscolher }}º na fila</span>
+      } @else {
+        <span class="text-xs text-indigo-700">Simulação: entraria direto</span>
+      }
+    }
+    @default {
+      @if (s?.posicaoFilaSeEscolher) {
+        <span class="text-xs text-gray-600">Ficaria em {{ s?.posicaoFilaSeEscolher }}º na fila</span>
+      } @else {
+        <span class="text-xs text-green-700">Você entra direto</span>
+      }
+    }
+  }
+</ng-template>
+
+<ng-template #acaoTpl let-l>
+  @let s = l.minhaSituacao;
+  @if (s?.status === 'livre') {
+    <button
+      (click)="acao.emit({ tipo: 'escolher', lotacao: l })"
+      [disabled]="ocupado()"
+      class="w-full rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 md:w-auto md:py-1.5 md:text-xs"
+    >
+      @if (s?.posicaoFilaSeEscolher) {
+        Entrar na fila
+      } @else {
+        {{ modo() === 'trocar' ? 'Trocar para esta' : 'Escolher' }}
+      }
+    </button>
+  } @else if (s?.status === 'alocado') {
+    <button
+      (click)="acao.emit({ tipo: 'desistir', lotacao: l })"
+      [disabled]="ocupado()"
+      class="w-full rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 md:w-auto md:py-1.5 md:text-xs"
+    >
+      Desistir
+    </button>
+  } @else if (s?.status === 'fila' || s?.status === 'reserva') {
+    <button
+      (click)="acao.emit({ tipo: 'remover', lotacao: l })"
+      [disabled]="ocupado()"
+      class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-50 md:w-auto md:py-1.5 md:text-xs"
+    >
+      {{ s?.status === 'fila' ? 'Sair da fila' : 'Remover' }}
+    </button>
+  }
+</ng-template>
+
+<!-- Computador e tablet: tabela -->
+<div class="mt-4 hidden overflow-x-auto rounded-lg border border-gray-200 md:block">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-800 text-white">
+      <tr>
+        <th class="px-3 py-2">Unidade</th>
+        <th class="px-3 py-2 text-center">Vagas</th>
+        <th class="px-3 py-2 text-center">Ocupadas</th>
+        <th class="px-3 py-2 text-center">Na fila</th>
+        <th class="px-3 py-2">Nota de corte</th>
+        <th class="px-3 py-2">Sua situação</th>
+        <th class="px-3 py-2"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (l of filtradas(); track l.id) {
+        <tr class="border-t border-gray-100 odd:bg-white even:bg-slate-50">
+          <td class="px-3 py-2">
+            <div class="font-medium text-gray-900">{{ l.unidade }}</div>
+            <div class="text-xs text-gray-500">{{ l.departamento }}</div>
+          </td>
+          <td class="px-3 py-2 text-center">{{ l.vagas }}</td>
+          <td class="px-3 py-2 text-center">
+            <span [class.font-semibold]="l.ocupadas >= l.vagas" [class.text-red-700]="l.ocupadas >= l.vagas">{{ l.ocupadas }}</span>
+          </td>
+          <td class="px-3 py-2 text-center">{{ l.naFila }}</td>
+          <td class="px-3 py-2"><ng-container *ngTemplateOutlet="corteTpl; context: { $implicit: l }" /></td>
+          <td class="px-3 py-2"><ng-container *ngTemplateOutlet="situacaoTpl; context: { $implicit: l.minhaSituacao }" /></td>
+          <td class="px-3 py-2 text-right whitespace-nowrap"><ng-container *ngTemplateOutlet="acaoTpl; context: { $implicit: l }" /></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7" class="px-3 py-6 text-center text-gray-500">Nenhuma lotação encontrada.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<!-- Celular: cartões -->
+<ul class="mt-4 space-y-3 md:hidden">
+  @for (l of filtradas(); track l.id) {
+    @let cheia = l.ocupadas >= l.vagas;
+    <li class="rounded-lg border border-gray-200 bg-white p-4"
+        [class.border-green-300]="l.minhaSituacao?.status === 'alocado'"
+        [class.bg-green-50]="l.minhaSituacao?.status === 'alocado'">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="font-semibold text-gray-900">{{ l.unidade }}</div>
+          <div class="text-xs text-gray-500">{{ l.departamento }}</div>
+        </div>
+        <span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold"
+              [class.bg-red-100]="cheia" [class.text-red-700]="cheia"
+              [class.bg-green-100]="!cheia" [class.text-green-800]="!cheia">
+          {{ l.ocupadas }}/{{ l.vagas }} {{ cheia ? 'cheia' : 'ocupadas' }}
+        </span>
+      </div>
+      <dl class="mt-3 grid grid-cols-2 gap-2 text-sm">
+        <div>
+          <dt class="text-xs text-gray-500">Nota de corte</dt>
+          <dd><ng-container *ngTemplateOutlet="corteTpl; context: { $implicit: l }" /></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-gray-500">Na fila</dt>
+          <dd>{{ l.naFila }}</dd>
+        </div>
+      </dl>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <ng-container *ngTemplateOutlet="situacaoTpl; context: { $implicit: l.minhaSituacao }" />
+      </div>
+      <div class="mt-3 empty:hidden"><ng-container *ngTemplateOutlet="acaoTpl; context: { $implicit: l }" /></div>
+    </li>
+  } @empty {
+    <li class="py-6 text-center text-gray-500">Nenhuma lotação encontrada.</li>
+  }
+</ul>

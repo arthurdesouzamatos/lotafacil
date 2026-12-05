@@ -1,38 +1,60 @@
 <section class="mx-auto max-w-md rounded-xl bg-white p-6 shadow">
   <h1 class="text-2xl font-bold text-gray-900">Entrar</h1>
   <p class="mt-1 text-sm text-gray-600">
-    Acesse com sua matrícula e senha para escolher sua lotação.
+    Use a sua matrícula (nº de inscrição do concurso) e o CPF que você cadastrou como senha.
   </p>
 
   <form (ngSubmit)="entrar()" class="mt-6 space-y-4">
     <div>
-      <label class="mb-1 block text-sm font-medium text-gray-700">Matrícula</label>
+      <label for="matricula" class="mb-1 block text-sm font-medium text-gray-700">Matrícula</label>
       <input
+        id="matricula"
         [(ngModel)]="matricula"
         name="matricula"
         type="text"
+        inputmode="numeric"
+        autocomplete="username"
         required
-        class="w-full rounded-lg border px-3 py-2 focus:border-blue-500 focus:outline-none"
+        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
       />
     </div>
 
     <div>
-      <label class="mb-1 block text-sm font-medium text-gray-700">Senha</label>
+      <label for="cpf" class="mb-1 block text-sm font-medium text-gray-700">CPF</label>
       <input
-        [(ngModel)]="senha"
-        name="senha"
+        id="cpf"
+        [ngModel]="cpf"
+        (ngModelChange)="formatarCpf($event)"
+        name="cpf"
         type="password"
+        inputmode="numeric"
+        autocomplete="current-password"
+        placeholder="000.000.000-00"
         required
-        class="w-full rounded-lg border px-3 py-2 focus:border-blue-500 focus:outline-none"
+        class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
       />
     </div>
 
+    @if (erro()) {
+      <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ erro() }}</p>
+    }
+
     <button
       type="submit"
-      [disabled]="carregando"
+      [disabled]="carregando()"
       class="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
     >
-      {{ carregando ? 'Entrando...' : 'Entrar' }}
+      {{ carregando() ? 'Entrando...' : 'Entrar' }}
     </button>
   </form>
+
+  <div class="mt-6 border-t pt-4 text-center">
+    <p class="text-sm text-gray-600">Primeiro acesso?</p>
+    <a
+      routerLink="/cadastrar-senha"
+      class="mt-2 inline-block w-full rounded-lg border border-blue-600 px-4 py-2 font-semibold text-blue-700 hover:bg-blue-50"
+    >
+      Cadastrar senha
+    </a>
+  </div>
 </section>

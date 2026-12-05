@@ -4,9 +4,12 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "api": "node --watch server/index.mjs",
     "build": "ng build",
+    "serve": "node server/index.mjs",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:api": "node --test server/"
   },
   "private": true,
   "packageManager": "npm@11.20.0",
@@ -31,5 +34,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

@@ -1,69 +1,76 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Lotacao } from '../../../core/services/lotacao';
-import { Escolha } from '../../../core/services/escolha';
+import { Aluno } from '../../../core/services/aluno';
 import { LotacaoModel } from '../../../core/models/lotacao.model';
-import { EscolhaModel } from '../../../core/models/escolha.model';
+import { mensagemDeErro, textoDesistencia } from '../../../core/auth-http';
+import { AcaoLotacao, TabelaLotacoes } from '../../../shared/tabela-lotacoes/tabela-lotacoes';
 
 @Component({
   selector: 'app-escolher-lotacao',
-  imports: [FormsModule],
+  imports: [TabelaLotacoes, RouterLink],
   templateUrl: './escolher-lotacao.html',
   styleUrl: './escolher-lotacao.css'
 })
 export class EscolherLotacao implements OnInit {
   private lotacaoService = inject(Lotacao);
-  private escolhaService = inject(Escolha);
+  protected alunoService = inject(Aluno);
 
-  lotacoes: LotacaoModel[] = [];
-  primeiraOpcao = '';
-  segundaOpcao = '';
-  terceiraOpcao = '';
-  carregando = false;
-  mensagem = '';
+  readonly lotacoes = signal<LotacaoModel[]>([]);
+  readonly carregando = signal(true);
+  readonly ocupado = signal(false);
+  readonly mensagem = signal('');
+  readonly erro = signal('');
 
   ngOnInit(): void {
+    this.alunoService.carregar().subscribe({ error: (e) => this.erro.set(mensagemDeErro(e)) });
+    this.atualizar();
+  }
+
+  atualizar(): void {
     this.lotacaoService.listar().subscribe({
-      next: (dados) => (this.lotacoes = dados),
-      error: () => {
-        this.mensagem = 'API indisponível. Exibindo dados de teste.';
-        this.lotacoes = [
-          { id: 1, nome: 'Delegacia Central', municipio: 'Fortaleza', vagas: 10, vagasRestantes: 10 },
-          { id: 2, nome: 'Delegacia Regional', municipio: 'Caucaia', vagas: 5, vagasRestantes: 5 },
-          { id: 3, nome: 'Delegacia Regional', municipio: 'Sobral', vagas: 4, vagasRestantes: 4 }
-        ];
+      next: (l) => {
+        this.lotacoes.set(l);
+        this.carregando.set(false);
+      },
+      error: (e) => {
+        this.carregando.set(false);
+        this.erro.set(mensagemDeErro(e));
       }
     });
   }
 
-  salvar(): void {
-    if (!this.primeiraOpcao) {
-      this.mensagem = 'Escolha pelo menos a primeira opção.';
-      return;
+  executar({ tipo, lotacao }: AcaoLotacao): void {
+    const atual = this.alunoService.situacao()?.lotacaoAtual;
+    if (tipo === 'escolher' && atual && !lotacao.minhaSituacao?.posicaoFilaSeEscolher) {
+      if (!confirm(`Você vai trocar ${atual.unidade} por ${lotacao.unidade} e liberar a sua vaga atual. Confirmar?`)) return;
     }
+    if (tipo === 'desistir' && !confirm(textoDesistencia(lotacao.unidade))) return;
 
-    const opcoes = [this.primeiraOpcao, this.segundaOpcao, this.terceiraOpcao]
-      .filter((o) => o !== '');
+    this.ocupado.set(true);
+    this.mensagem.set('');
+    this.erro.set('');
+    const req =
+      tipo === 'escolher'
+        ? this.alunoService.escolher(lotacao.id)
+        : tipo === 'desistir'
+          ? this.alunoService.desistir()
+          : this.alunoService.remover(lotacao.id);
 
-    if (new Set(opcoes).size !== opcoes.length) {
-      this.mensagem = 'Não repita a mesma lotação em opções diferentes.';
-      return;
-    }
-
-    const escolhas: EscolhaModel[] = opcoes.map((id, i) => ({
-      lotacaoId: Number(id),
-      ordemPreferencia: i + 1
-    }));
-
-    this.carregando = true;
-    this.escolhaService.salvar(escolhas).subscribe({
-      next: () => {
-        this.carregando = false;
-        this.mensagem = 'Escolhas salvas com sucesso!';
+    req.subscribe({
+      next: (s) => {
+        const e = s.escolhas.find((x) => x.lotacao.id === lotacao.id);
+        if (tipo === 'desistir') this.mensagem.set(`Você desistiu de ${lotacao.unidade}. Escolha uma nova lotação quando quiser.`);
+        else if (tipo === 'remover') this.mensagem.set(`Você saiu de ${lotacao.unidade}.`);
+        else if (e?.status === 'alocado') this.mensagem.set(`Pronto! ${lotacao.unidade} agora é a sua lotação.`);
+        else if (e?.status === 'fila') this.mensagem.set(`Você entrou na fila de ${lotacao.unidade} em ${e.posicaoFila}º lugar.`);
+        this.ocupado.set(false);
+        this.atualizar();
       },
-      error: () => {
-        this.carregando = false;
-        this.mensagem = 'Erro ao salvar as escolhas.';
+      error: (err) => {
+        this.ocupado.set(false);
+        this.erro.set(mensagemDeErro(err));
+        this.atualizar();
       }
     });
   }

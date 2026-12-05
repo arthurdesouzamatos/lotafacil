@@ -1,0 +1,85 @@
+<section class="mx-auto max-w-md rounded-xl bg-white p-6 shadow">
+  @if (confirmado(); as c) {
+    <h1 class="text-2xl font-bold text-gray-900">Senha cadastrada, {{ c.primeiroNome }}!</h1>
+    <div class="mt-4 rounded-lg bg-green-50 p-4 text-green-900">
+      <p class="font-semibold">Sua senha é o seu CPF.</p>
+      <p class="mt-1 text-sm">
+        Para entrar, use a matrícula <strong>{{ c.matricula }}</strong> e digite o seu CPF no campo de senha.
+      </p>
+    </div>
+    <a
+      routerLink="/login"
+      [queryParams]="{ matricula: c.matricula }"
+      class="mt-6 block w-full rounded-lg bg-blue-600 px-4 py-2 text-center font-semibold text-white hover:bg-blue-700"
+    >
+      Ir para o login
+    </a>
+  } @else {
+    <h1 class="text-2xl font-bold text-gray-900">Cadastrar senha</h1>
+    <p class="mt-1 text-sm text-gray-600">
+      Informe a sua matrícula (nº de inscrição do concurso) e o seu CPF. O CPF será a sua senha.
+    </p>
+
+    <form (ngSubmit)="cadastrar()" class="mt-6 space-y-4">
+      <div>
+        <label for="matricula" class="mb-1 block text-sm font-medium text-gray-700">Matrícula</label>
+        <input
+          #campoMatricula
+          id="matricula"
+          [(ngModel)]="matricula"
+          name="matricula"
+          type="text"
+          inputmode="numeric"
+          required
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label for="cpf" class="mb-1 block text-sm font-medium text-gray-700">CPF</label>
+        <input
+          id="cpf"
+          [ngModel]="cpf"
+          (ngModelChange)="formatarCpf($event)"
+          name="cpf"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="000.000.000-00"
+          required
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label for="cpf2" class="mb-1 block text-sm font-medium text-gray-700">Confirme o CPF</label>
+        <input
+          id="cpf2"
+          [ngModel]="cpfConfirmacao"
+          (ngModelChange)="formatarConfirmacao($event)"
+          name="cpfConfirmacao"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="000.000.000-00"
+          required
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
+        />
+      </div>
+
+      @if (erro()) {
+        <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ erro() }}</p>
+      }
+
+      <button
+        type="submit"
+        [disabled]="carregando()"
+        class="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+      >
+        {{ carregando() ? 'Cadastrando...' : 'Cadastrar' }}
+      </button>
+    </form>
+
+    <a routerLink="/login" class="mt-4 block text-center text-sm text-blue-700 hover:underline">Voltar para o login</a>
+  }
+</section>

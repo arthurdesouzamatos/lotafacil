@@ -6,9 +6,8 @@ import { LotacaoModel } from '../models/lotacao.model';
 @Injectable({ providedIn: 'root' })
 export class Lotacao {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/api';
 
   listar(): Observable<LotacaoModel[]> {
-    return this.http.get<LotacaoModel[]>(`${this.apiUrl}/lotacoes`);
+    return this.http.get<LotacaoModel[]>('/api/lotacoes');
   }
 }

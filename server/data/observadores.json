@@ -1,0 +1,10 @@
+[
+  { "tipoVaga": "AC", "nome": "Henrique Cesar Fagundes Ribeiro", "notaConcurso": 103.00, "notaProvao": 8.9, "soma": 111.90, "matricula": "26863" },
+  { "tipoVaga": "AC", "nome": "Arthur de Souza Matos", "notaConcurso": 103.00, "notaProvao": 8.8, "soma": 111.80, "matricula": "4003" },
+  { "tipoVaga": "AC", "nome": "Jose Maria Cosmo da Silva Filho", "notaConcurso": 103.00, "notaProvao": 8.5, "soma": 111.50, "matricula": "35978" },
+  { "tipoVaga": "AC", "nome": "Rochele de Oliveira Nunes Rodrigues", "notaConcurso": 103.25, "notaProvao": 8.1, "soma": 111.35, "matricula": "27705" },
+  { "tipoVaga": "NEGRO", "nome": "Jose Andre Souza da Silva", "notaConcurso": 97.50, "notaProvao": 8.5, "soma": 106.00, "matricula": "874" },
+  { "tipoVaga": "NEGRO", "nome": "Maria Rita Brirda de Almeida", "notaConcurso": 97.50, "notaProvao": 7.6, "soma": 105.10, "matricula": "6951" },
+  { "tipoVaga": "NEGRO", "nome": "Fabricio Bento da Silva", "notaConcurso": 97.75, "notaProvao": 7.3, "soma": 105.05, "matricula": "33181" },
+  { "tipoVaga": "PCD", "nome": "Gilmara de Andrade Alves Sousa", "notaConcurso": 90.50, "notaProvao": 6.9, "soma": 97.40, "matricula": "834" }
+]
