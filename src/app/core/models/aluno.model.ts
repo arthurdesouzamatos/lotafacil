@@ -4,6 +4,9 @@ export type TipoVaga = 'AC' | 'NEGRO' | 'PCD';
  * - participante: está na lista oficial e escolhe lotação
  * - observador: não atingiu o perfil (ou ainda não entrou na lista); só acompanha
  */
+/** complementar: primeira lista (Comunicado 335); 284: turma do Comunicado 284. */
+export type Turma = 'complementar' | '284';
+
 export type SituacaoCadastro = 'participante' | 'observador';
 
 export interface AlunoModel {
@@ -21,4 +24,7 @@ export interface AlunoModel {
   notaConcurso: number;
   notaProvao: number;
   soma: number;
+  turma: Turma | null;
+  /** Não passou: escolhe lotação, mas fica atrás de todos os aprovados. */
+  prioridadeMinima?: boolean | number;
 }

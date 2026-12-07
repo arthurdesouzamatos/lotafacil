@@ -28,7 +28,7 @@ Dê dois cliques em **`iniciar-online.bat`**. O script:
 Deixe a janela aberta; para parar, feche-a. **O link muda a cada reinício** (é o túnel gratuito, sem conta). Para ter um link fixo, é preciso uma conta na Cloudflare com domínio próprio, ou na ngrok.
 Requer o `cloudflared` (`winget install Cloudflare.cloudflared`). Os logs ficam em `server/data/logs/`.
 
-**Notificações:** o notebook mostra uma notificação do Windows quando alguém entra, cadastra a senha, escolhe, troca, desiste ou entra na fila de uma lotação. Também avisa quem foi afetado em cascata, ou seja, quem assumiu uma vaga liberada ou perdeu a vaga e foi para a fila. Avisos que chegam juntos viram uma notificação só. Todos os eventos ficam também em `server/data/logs/api.log`, nas linhas `[evento]`. Para desligar as notificações, defina `LOTAFACIL_NOTIFICAR=0`.
+**Notificações:** o notebook mostra uma notificação do Windows quando alguém entra, cadastra a senha, escolhe, troca, desiste ou entra na fila de uma lotação. Também avisa quem foi afetado em cascata, ou seja, quem assumiu uma vaga liberada ou perdeu a vaga e foi para a fila. Avisos que chegam juntos viram uma notificação só. Todos os eventos ficam também em `server/data/logs/api.log`, nas linhas `[evento]`. Para desligar as notificações, defina `LOTAFACIL_NOTIFICAR=0`. Para acompanhar os avisos ao vivo numa janela, dê dois cliques em `ver-notificacoes.bat`.
 
 **Em outro computador** (ex.: um notebook): copie a pasta do projeto, sem `node_modules` nem `dist`, e rode uma vez o **`preparar-computador.bat`**. Ele instala o Node e o `cloudflared` se faltarem, instala as dependências, compila o site e, se você aceitar, faz o notebook continuar ligado com a tampa fechada quando estiver na tomada. Depois é só usar o `iniciar-online.bat`.
 
@@ -50,6 +50,12 @@ A senha do admin vem da variável `LOTAFACIL_ADMIN_SENHA`. Sem ela, uma senha al
 - cadastram a senha e entram como qualquer aluno, mas **não escolhem** lotação (a API devolve 403);
 - veem a **posição simulada**, ou seja, onde ficariam se entrassem na lista hoje, recalculada com a mesma reserva de vagas. Em cada lotação, veem se entrariam direto ou em que posição da fila ficariam. Em empate de nota, ficam depois de quem já está na lista;
 - na administração, **Incluir na lista** transforma o observador em participante e recalcula a classificação de todos (quem fica abaixo desce uma posição). **Mover p/ observador** faz o inverso e apaga as escolhas da pessoa.
+
+## Turma do Comunicado 284
+
+`server/data/comunicado284.json` traz os 122 alunos que não foram aprovados no curso do Comunicado 284/2026. Eles entram como **participantes**. A nota do concurso e o segmento (Ampla, Negro, PcD) vêm do Comunicado 170/2026, que é o resultado final do concurso. A nota do curso é o total do Comunicado 284 dividido por 10. O cruzamento é feito pelo número de inscrição (pedido). Quando algum deles entra no banco, a API recalcula a classificação de todos ao iniciar.
+
+**Prioridade mínima (quem não passou):** quem tirou menos de 7,0 no provão (abaixo de 70% do total) e os observadores da turma complementar escolhem lotação normalmente, mas ficam **atrás de todos os aprovados**, qualquer que seja a nota (`prioridade_minima = 1`). Entre eles vale a mesma regra, de soma com reserva de vagas, e a numeração continua depois do último aprovado (`classificarComPrioridade` em `server/classificacao.mjs`). As duas regras de banco (primeiro os 70% como observadores, depois observadores com prioridade mínima) rodam uma única vez por banco e ficam registradas em `config`.
 
 A regra de classificação (`server/classificacao.mjs`) é testada contra a lista oficial: reproduz exatamente as 44 posições.
 

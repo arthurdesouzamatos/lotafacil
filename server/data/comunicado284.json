@@ -1,0 +1,978 @@
+[
+  {
+    "tipoVaga": "AC",
+    "nome": "Pedro Henrique Martins Arruda",
+    "notaConcurso": 116.0,
+    "notaProvao": 8.6,
+    "soma": 124.6,
+    "matricula": "9090"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Maria de Lourdes da Silva Moraes",
+    "notaConcurso": 119.0,
+    "notaProvao": 4.6,
+    "soma": 123.6,
+    "matricula": "22269"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Diego Felipe Rodrigues",
+    "notaConcurso": 112.75,
+    "notaProvao": 6.0,
+    "soma": 118.75,
+    "matricula": "29002"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Igor Bezerra Martins",
+    "notaConcurso": 112.75,
+    "notaProvao": 6.0,
+    "soma": 118.75,
+    "matricula": "31137"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Aiumi Isabelle Castro Forte",
+    "notaConcurso": 110.25,
+    "notaProvao": 8.4,
+    "soma": 118.65,
+    "matricula": "38050"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Joao Paulo Sampaio Magalhaes",
+    "notaConcurso": 111.5,
+    "notaProvao": 6.8,
+    "soma": 118.3,
+    "matricula": "31754"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Isac Braga de Sales",
+    "notaConcurso": 110.5,
+    "notaProvao": 7.8,
+    "soma": 118.3,
+    "matricula": "10801"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Salomao Croce Herminio Leitao",
+    "notaConcurso": 110.0,
+    "notaProvao": 8.3,
+    "soma": 118.3,
+    "matricula": "26075"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Braz Gomes de Amorim",
+    "notaConcurso": 112.5,
+    "notaProvao": 5.3,
+    "soma": 117.8,
+    "matricula": "39446"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Braulio Bitu Bezerra Ferreira",
+    "notaConcurso": 110.5,
+    "notaProvao": 7.3,
+    "soma": 117.8,
+    "matricula": "28401"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Adalberto Bezerra Gomes",
+    "notaConcurso": 112.25,
+    "notaProvao": 5.1,
+    "soma": 117.35,
+    "matricula": "36673"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Wagner Camillo Lopes Pereira",
+    "notaConcurso": 110.5,
+    "notaProvao": 6.5,
+    "soma": 117.0,
+    "matricula": "36745"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Augusto Gleidstone de Queiroz Rodrigues",
+    "notaConcurso": 108.25,
+    "notaProvao": 8.7,
+    "soma": 116.95,
+    "matricula": "30125"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Paula Renata de Souza Goncalves Batista",
+    "notaConcurso": 108.0,
+    "notaProvao": 8.8,
+    "soma": 116.8,
+    "matricula": "15127"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Monica Viana Gomes Girao",
+    "notaConcurso": 108.0,
+    "notaProvao": 8.3,
+    "soma": 116.3,
+    "matricula": "10547"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Alessandra Lima de Vasconcelos Tavares",
+    "notaConcurso": 107.75,
+    "notaProvao": 8.4,
+    "soma": 116.15,
+    "matricula": "9787"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Helenario da Silva Sero",
+    "notaConcurso": 106.75,
+    "notaProvao": 9.3,
+    "soma": 116.05,
+    "matricula": "444"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Jose Andrielisson da Silva Monteiro",
+    "notaConcurso": 109.0,
+    "notaProvao": 6.8,
+    "soma": 115.8,
+    "matricula": "37791"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Irone Gilberto de Sousa",
+    "notaConcurso": 108.5,
+    "notaProvao": 7.2,
+    "soma": 115.7,
+    "matricula": "20670"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Andre Mota de Freitas",
+    "notaConcurso": 106.75,
+    "notaProvao": 8.9,
+    "soma": 115.65,
+    "matricula": "11955"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Paulo Antiogenes Batista da Silva Junior",
+    "notaConcurso": 106.75,
+    "notaProvao": 8.8,
+    "soma": 115.55,
+    "matricula": "28300"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Janiely Alencar de Oliveira",
+    "notaConcurso": 106.5,
+    "notaProvao": 8.9,
+    "soma": 115.4,
+    "matricula": "14155"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Alisson Alves Fernandes",
+    "notaConcurso": 111.75,
+    "notaProvao": 3.5,
+    "soma": 115.25,
+    "matricula": "27321"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Rayane do Nascimento Silva Rocha",
+    "notaConcurso": 107.0,
+    "notaProvao": 8.2,
+    "soma": 115.2,
+    "matricula": "14314"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Mateus dos Santos Silva",
+    "notaConcurso": 106.5,
+    "notaProvao": 8.7,
+    "soma": 115.2,
+    "matricula": "84"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Francisca Vanessa Silva de Andrade",
+    "notaConcurso": 106.5,
+    "notaProvao": 8.5,
+    "soma": 115.0,
+    "matricula": "13746"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Maria Girlene Costa de Oliveira",
+    "notaConcurso": 107.0,
+    "notaProvao": 7.8,
+    "soma": 114.8,
+    "matricula": "26781"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Klerysson Lins Cavalcante",
+    "notaConcurso": 111.75,
+    "notaProvao": 2.9,
+    "soma": 114.65,
+    "matricula": "32342"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Davi Bezerra Araujo",
+    "notaConcurso": 107.0,
+    "notaProvao": 7.6,
+    "soma": 114.6,
+    "matricula": "558"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Francisco Ozimar Guerreiro Maia Filho",
+    "notaConcurso": 106.0,
+    "notaProvao": 8.6,
+    "soma": 114.6,
+    "matricula": "3585"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Caio Cesar Moura de Aguiar",
+    "notaConcurso": 105.75,
+    "notaProvao": 8.8,
+    "soma": 114.55,
+    "matricula": "28651"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Joyce Kryslane Sobreira Silva Matias",
+    "notaConcurso": 105.5,
+    "notaProvao": 8.8,
+    "soma": 114.3,
+    "matricula": "4455"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Francisco Renan Gomes da Silva",
+    "notaConcurso": 106.0,
+    "notaProvao": 8.0,
+    "soma": 114.0,
+    "matricula": "15656"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Higor Gabriel Farias de Oliveira",
+    "notaConcurso": 105.5,
+    "notaProvao": 8.4,
+    "soma": 113.9,
+    "matricula": "17589"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Joao Siqueira Leite Junior",
+    "notaConcurso": 105.0,
+    "notaProvao": 8.8,
+    "soma": 113.8,
+    "matricula": "11170"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Carlos Raoni Ribeiro Assuncao",
+    "notaConcurso": 105.0,
+    "notaProvao": 8.7,
+    "soma": 113.7,
+    "matricula": "7174"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Iarly de Lima Tavares",
+    "notaConcurso": 105.0,
+    "notaProvao": 8.6,
+    "soma": 113.6,
+    "matricula": "7996"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Gileno Fernando Chagas da Silva",
+    "notaConcurso": 107.25,
+    "notaProvao": 6.3,
+    "soma": 113.55,
+    "matricula": "31891"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Erones Azevedo Pinho Filho",
+    "notaConcurso": 105.75,
+    "notaProvao": 7.8,
+    "soma": 113.55,
+    "matricula": "11503"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Carlos Aleff de Castro Lucena",
+    "notaConcurso": 104.5,
+    "notaProvao": 9.0,
+    "soma": 113.5,
+    "matricula": "24057"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Joao Lucas de Moura Sousa",
+    "notaConcurso": 105.25,
+    "notaProvao": 8.2,
+    "soma": 113.45,
+    "matricula": "10144"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Gabriel Matheus Braga de Oliveira",
+    "notaConcurso": 104.5,
+    "notaProvao": 8.9,
+    "soma": 113.4,
+    "matricula": "6643"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "David Selvas de Carvalho Braga",
+    "notaConcurso": 105.0,
+    "notaProvao": 8.3,
+    "soma": 113.3,
+    "matricula": "2146"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Gustavo Pereira Cardoso",
+    "notaConcurso": 105.0,
+    "notaProvao": 8.3,
+    "soma": 113.3,
+    "matricula": "13223"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Anderson Eriko Vieira de Oliveira",
+    "notaConcurso": 104.5,
+    "notaProvao": 8.4,
+    "soma": 112.9,
+    "matricula": "28467"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Guilherme Pereira Rozado",
+    "notaConcurso": 104.5,
+    "notaProvao": 8.4,
+    "soma": 112.9,
+    "matricula": "1107"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Livia da Cunha Reis",
+    "notaConcurso": 104.0,
+    "notaProvao": 8.8,
+    "soma": 112.8,
+    "matricula": "26410"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Joao Vitor Correia do Rego",
+    "notaConcurso": 104.5,
+    "notaProvao": 8.1,
+    "soma": 112.6,
+    "matricula": "5923"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Diego Silva Melo",
+    "notaConcurso": 104.0,
+    "notaProvao": 8.6,
+    "soma": 112.6,
+    "matricula": "33927"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Lucas Braga Montenegro",
+    "notaConcurso": 104.0,
+    "notaProvao": 8.6,
+    "soma": 112.6,
+    "matricula": "35098"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Francisco Isac Silva Santos",
+    "notaConcurso": 104.25,
+    "notaProvao": 8.3,
+    "soma": 112.55,
+    "matricula": "4317"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Jade Mesquita Lopes de Oliveira Alves",
+    "notaConcurso": 103.75,
+    "notaProvao": 8.8,
+    "soma": 112.55,
+    "matricula": "37855"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Karolina Conde Marques",
+    "notaConcurso": 104.0,
+    "notaProvao": 8.5,
+    "soma": 112.5,
+    "matricula": "29470"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Sebastiao Ismael Ferreira Venancio",
+    "notaConcurso": 104.0,
+    "notaProvao": 8.5,
+    "soma": 112.5,
+    "matricula": "998"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Yasmim Nunes Custodio",
+    "notaConcurso": 104.0,
+    "notaProvao": 8.5,
+    "soma": 112.5,
+    "matricula": "11068"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Edilvania Ferreira Cardoso",
+    "notaConcurso": 109.25,
+    "notaProvao": 3.1,
+    "soma": 112.35,
+    "matricula": "27445"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Maria Vanessa Alves",
+    "notaConcurso": 103.75,
+    "notaProvao": 8.6,
+    "soma": 112.35,
+    "matricula": "16436"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Francisco Tarcisio da Silva",
+    "notaConcurso": 107.0,
+    "notaProvao": 5.2,
+    "soma": 112.2,
+    "matricula": "9784"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Fernanda Figueiredo Franca",
+    "notaConcurso": 104.5,
+    "notaProvao": 7.7,
+    "soma": 112.2,
+    "matricula": "18635"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Mikaill Gadelha dos Santos",
+    "notaConcurso": 103.25,
+    "notaProvao": 8.9,
+    "soma": 112.15,
+    "matricula": "27161"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Samiria Mikaele Alves de Freitas",
+    "notaConcurso": 104.0,
+    "notaProvao": 8.1,
+    "soma": 112.1,
+    "matricula": "21154"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Francisca Talita Carneiro Gomes da Ponte Viana",
+    "notaConcurso": 103.5,
+    "notaProvao": 8.5,
+    "soma": 112.0,
+    "matricula": "814"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Joao Italo de Oliveira Rodrigues",
+    "notaConcurso": 103.5,
+    "notaProvao": 8.5,
+    "soma": 112.0,
+    "matricula": "10208"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Cleber Diego Pinto Cavalcante Ferreira",
+    "notaConcurso": 103.75,
+    "notaProvao": 8.1,
+    "soma": 111.85,
+    "matricula": "37264"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Leonardo da Rosa Giglio Filho",
+    "notaConcurso": 103.75,
+    "notaProvao": 8.0,
+    "soma": 111.75,
+    "matricula": "24947"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Cristiane Valeria Lilian do Nascimento",
+    "notaConcurso": 104.5,
+    "notaProvao": 7.2,
+    "soma": 111.7,
+    "matricula": "17583"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Ana Pillar Moreira Moura",
+    "notaConcurso": 103.5,
+    "notaProvao": 8.2,
+    "soma": 111.7,
+    "matricula": "12598"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Manoel Vicente Ferreira Neto",
+    "notaConcurso": 103.0,
+    "notaProvao": 8.7,
+    "soma": 111.7,
+    "matricula": "11608"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Lucyola Nogueira Alencar",
+    "notaConcurso": 103.0,
+    "notaProvao": 8.2,
+    "soma": 111.2,
+    "matricula": "34236"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Amauri Gomes de Oliveira",
+    "notaConcurso": 102.25,
+    "notaProvao": 8.8,
+    "soma": 111.05,
+    "matricula": "13948"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Maria Yasmim dos Santos Pereira",
+    "notaConcurso": 102.5,
+    "notaProvao": 8.4,
+    "soma": 110.9,
+    "matricula": "19421"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Jose Valdenildo Pontes da Costa",
+    "notaConcurso": 102.0,
+    "notaProvao": 8.7,
+    "soma": 110.7,
+    "matricula": "37848"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Jose Allef Araujo da Silva",
+    "notaConcurso": 103.75,
+    "notaProvao": 6.8,
+    "soma": 110.55,
+    "matricula": "27759"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Pablo de Andrade Marinho",
+    "notaConcurso": 101.75,
+    "notaProvao": 8.8,
+    "soma": 110.55,
+    "matricula": "25849"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Matheus Coelho de Moura Angelim",
+    "notaConcurso": 104.5,
+    "notaProvao": 5.9,
+    "soma": 110.4,
+    "matricula": "39440"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Brena Kercia Soares do Carmo",
+    "notaConcurso": 102.5,
+    "notaProvao": 7.9,
+    "soma": 110.4,
+    "matricula": "24981"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Joaquim Kayk Breno Conrado",
+    "notaConcurso": 101.5,
+    "notaProvao": 8.6,
+    "soma": 110.1,
+    "matricula": "38416"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Maria Cecilia Campos Lucena",
+    "notaConcurso": 101.75,
+    "notaProvao": 8.1,
+    "soma": 109.85,
+    "matricula": "11897"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Anderson Serafim Nunes da Silva",
+    "notaConcurso": 101.75,
+    "notaProvao": 7.7,
+    "soma": 109.45,
+    "matricula": "26610"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Levi Wilker Vieira de Oliveira",
+    "notaConcurso": 101.5,
+    "notaProvao": 7.7,
+    "soma": 109.2,
+    "matricula": "25375"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Jose Lucas Ivo Veras",
+    "notaConcurso": 100.25,
+    "notaProvao": 8.8,
+    "soma": 109.05,
+    "matricula": "2145"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Clenilda Maria das Chagas",
+    "notaConcurso": 101.0,
+    "notaProvao": 8.0,
+    "soma": 109.0,
+    "matricula": "14866"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Jose Francinildo Silva Santiago",
+    "notaConcurso": 100.5,
+    "notaProvao": 8.1,
+    "soma": 108.6,
+    "matricula": "13756"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Camila Ferreira Mesquita",
+    "notaConcurso": 100.25,
+    "notaProvao": 8.3,
+    "soma": 108.55,
+    "matricula": "5348"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Wagner Augusto da Silva",
+    "notaConcurso": 100.25,
+    "notaProvao": 8.3,
+    "soma": 108.55,
+    "matricula": "10790"
+  },
+  {
+    "tipoVaga": "AC",
+    "nome": "Raphael Antunes da Rocha Ferreira",
+    "notaConcurso": 106.75,
+    "notaProvao": 1.7,
+    "soma": 108.45,
+    "matricula": "33805"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Brenno Hanniel Correia Ferreira",
+    "notaConcurso": 100.0,
+    "notaProvao": 8.4,
+    "soma": 108.4,
+    "matricula": "38211"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Douglas Jose Pereira Lima",
+    "notaConcurso": 100.25,
+    "notaProvao": 8.0,
+    "soma": 108.25,
+    "matricula": "24972"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Ruben Adonai de Sousa Morais",
+    "notaConcurso": 100.75,
+    "notaProvao": 7.4,
+    "soma": 108.15,
+    "matricula": "2269"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Barbara Maria Arcoverde Melo",
+    "notaConcurso": 99.5,
+    "notaProvao": 8.5,
+    "soma": 108.0,
+    "matricula": "2737"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Francisco Marcelo da Silva de Abreu",
+    "notaConcurso": 99.5,
+    "notaProvao": 8.5,
+    "soma": 108.0,
+    "matricula": "5146"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Alexsandro Silva de Almeida",
+    "notaConcurso": 100.75,
+    "notaProvao": 7.1,
+    "soma": 107.85,
+    "matricula": "599"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Tyago Ayrton Lourenco Silva",
+    "notaConcurso": 99.75,
+    "notaProvao": 7.9,
+    "soma": 107.65,
+    "matricula": "9098"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Joao Gabriel Sa Ferreira Dantas",
+    "notaConcurso": 99.25,
+    "notaProvao": 8.3,
+    "soma": 107.55,
+    "matricula": "11469"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Samuel Souza Rocha",
+    "notaConcurso": 98.75,
+    "notaProvao": 8.6,
+    "soma": 107.35,
+    "matricula": "29384"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Amanda Kelly Ramos de Paula",
+    "notaConcurso": 100.0,
+    "notaProvao": 7.3,
+    "soma": 107.3,
+    "matricula": "22306"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Francisco Anderson Keven Siqueira do Nascimento",
+    "notaConcurso": 99.25,
+    "notaProvao": 8.0,
+    "soma": 107.25,
+    "matricula": "3811"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Camila Sousa da Silva",
+    "notaConcurso": 99.75,
+    "notaProvao": 7.4,
+    "soma": 107.15,
+    "matricula": "36891"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Kevin Rodrigues da Costa",
+    "notaConcurso": 98.5,
+    "notaProvao": 8.6,
+    "soma": 107.1,
+    "matricula": "4302"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Mayron Zenieveson Rodrigues",
+    "notaConcurso": 98.5,
+    "notaProvao": 8.2,
+    "soma": 106.7,
+    "matricula": "13573"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Ana Julia Ximenes Pereira",
+    "notaConcurso": 98.0,
+    "notaProvao": 8.7,
+    "soma": 106.7,
+    "matricula": "9603"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Wellyngton Sallo Sousa de Oliveira",
+    "notaConcurso": 98.25,
+    "notaProvao": 8.3,
+    "soma": 106.55,
+    "matricula": "5559"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Flavia Kariny da Silva",
+    "notaConcurso": 98.0,
+    "notaProvao": 8.4,
+    "soma": 106.4,
+    "matricula": "35024"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Nayane Cristine Torquato Machado",
+    "notaConcurso": 98.25,
+    "notaProvao": 8.1,
+    "soma": 106.35,
+    "matricula": "38044"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Rodolfo Benicio de Almeida",
+    "notaConcurso": 98.0,
+    "notaProvao": 8.3,
+    "soma": 106.3,
+    "matricula": "10527"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Claudio Lua Santos de Oliveira",
+    "notaConcurso": 102.75,
+    "notaProvao": 3.5,
+    "soma": 106.25,
+    "matricula": "33679"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Jose Edmar Gomes Filho",
+    "notaConcurso": 98.0,
+    "notaProvao": 8.2,
+    "soma": 106.2,
+    "matricula": "4913"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Jocelio Madson Farrapo Aires",
+    "notaConcurso": 98.25,
+    "notaProvao": 7.8,
+    "soma": 106.05,
+    "matricula": "8582"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Jose Lonival de Santana Rodrigues Sobrinho",
+    "notaConcurso": 98.25,
+    "notaProvao": 7.5,
+    "soma": 105.75,
+    "matricula": "2560"
+  },
+  {
+    "tipoVaga": "NEGRO",
+    "nome": "Francisco Thiago Lima do Nascimento",
+    "notaConcurso": 98.5,
+    "notaProvao": 6.7,
+    "soma": 105.2,
+    "matricula": "32063"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Lucas de Sousa Nascimento",
+    "notaConcurso": 96.25,
+    "notaProvao": 8.3,
+    "soma": 104.55,
+    "matricula": "5898"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Brenda Karen Pinto do Vale",
+    "notaConcurso": 95.5,
+    "notaProvao": 8.2,
+    "soma": 103.7,
+    "matricula": "2895"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Leidiany Alves Neves",
+    "notaConcurso": 93.75,
+    "notaProvao": 8.6,
+    "soma": 102.35,
+    "matricula": "27482"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Danilson Monteiro dos Santos",
+    "notaConcurso": 94.25,
+    "notaProvao": 7.9,
+    "soma": 102.15,
+    "matricula": "28544"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Renato Holanda Ferreira",
+    "notaConcurso": 94.0,
+    "notaProvao": 8.1,
+    "soma": 102.1,
+    "matricula": "13809"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Goncalo Moreira Lima Junior",
+    "notaConcurso": 93.25,
+    "notaProvao": 7.9,
+    "soma": 101.15,
+    "matricula": "13244"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Rafael Morais do Nascimento",
+    "notaConcurso": 92.25,
+    "notaProvao": 8.9,
+    "soma": 101.15,
+    "matricula": "3891"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Hermeson Costa de Jesus",
+    "notaConcurso": 92.5,
+    "notaProvao": 8.4,
+    "soma": 100.9,
+    "matricula": "14498"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Kenny Rogers de Moura Leal",
+    "notaConcurso": 91.25,
+    "notaProvao": 8.6,
+    "soma": 99.85,
+    "matricula": "1856"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Paulo Estenys da Silva Cruz",
+    "notaConcurso": 93.0,
+    "notaProvao": 6.5,
+    "soma": 99.5,
+    "matricula": "21840"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Francisco Helder Freitas Damasceno",
+    "notaConcurso": 92.0,
+    "notaProvao": 6.9,
+    "soma": 98.9,
+    "matricula": "16935"
+  },
+  {
+    "tipoVaga": "PCD",
+    "nome": "Joao Paulo Alves Lima",
+    "notaConcurso": 91.0,
+    "notaProvao": 6.4,
+    "soma": 97.4,
+    "matricula": "1306"
+  }
+]

@@ -4,7 +4,10 @@
       <h1 class="text-2xl font-bold text-gray-900">Lotações escolhidas</h1>
       <p class="mt-1 max-w-2xl text-sm text-gray-600">
         As lotações que já foram escolhidas e quem está <strong>dentro das vagas</strong> de cada uma, pela
-        ordem de classificação. Quem está só na fila não aparece aqui.
+        ordem de classificação. Abaixo, com o status <strong>Fila</strong>, quem queria a lotação mas ficou de fora
+        porque ela está cheia: se alguém de dentro sair, o primeiro da fila assume a vaga.
+        Nomes em <span class="font-semibold text-purple-700">roxo</span>: turma complementar.
+        Nomes em <span class="font-semibold text-red-600">vermelho</span> (<span class="rounded bg-orange-100 px-1 text-xs text-orange-800">mín.</span>): prioridade mínima, não passou.
       </p>
     </div>
     <div class="flex gap-2">
@@ -56,11 +59,28 @@
             @for (c of l.ocupantes; track c.id) {
               <li class="flex items-center gap-2 py-1.5" [class.bg-blue-50]="c.id === meuId()" [class.font-semibold]="c.id === meuId()">
                 <span class="w-9 shrink-0 text-right text-gray-500">{{ c.classificacao }}º</span>
-                <span class="flex-1">{{ c.nome }}@if (c.id === meuId()) { <span class="text-blue-700"> (você)</span> }</span>
+                <span class="flex-1" [class.text-red-600]="c.prioridadeMinima" [class.text-purple-700]="!c.prioridadeMinima && c.turma === 'complementar'">{{ c.nome }}@if (c.id === meuId()) { <span class="text-blue-700"> (você)</span> }</span>
+                @if (c.prioridadeMinima) {
+                  <span class="rounded bg-orange-100 px-1.5 text-xs text-orange-800" title="Não passou: fica atrás de todos os aprovados">mín.</span>
+                }
                 @if (c.tipoVaga !== 'AC') {
                   <span class="rounded bg-gray-100 px-1.5 text-xs text-gray-600">{{ c.tipoVaga }}</span>
                 }
                 <span class="w-14 shrink-0 text-right text-xs text-gray-500">{{ formatarSoma(c.soma) }}</span>
+              </li>
+            }
+            @for (c of l.fila; track c.id) {
+              <li class="flex items-center gap-2 py-1.5 text-gray-600" [class.bg-blue-50]="c.id === meuId()" [class.font-semibold]="c.id === meuId()">
+                <span class="w-9 shrink-0 text-right text-gray-400">{{ c.classificacao }}º</span>
+                <span class="flex-1" [class.text-red-600]="c.prioridadeMinima" [class.text-purple-700]="!c.prioridadeMinima && c.turma === 'complementar'">{{ c.nome }}@if (c.id === meuId()) { <span class="text-blue-700"> (você)</span> }</span>
+                <span class="rounded bg-amber-100 px-1.5 text-xs font-semibold text-amber-800">Fila {{ $index + 1 }}º</span>
+                @if (c.prioridadeMinima) {
+                  <span class="rounded bg-orange-100 px-1.5 text-xs text-orange-800" title="Não passou: fica atrás de todos os aprovados">mín.</span>
+                }
+                @if (c.tipoVaga !== 'AC') {
+                  <span class="rounded bg-gray-100 px-1.5 text-xs text-gray-600">{{ c.tipoVaga }}</span>
+                }
+                <span class="w-14 shrink-0 text-right text-xs text-gray-400">{{ formatarSoma(c.soma) }}</span>
               </li>
             }
           </ol>

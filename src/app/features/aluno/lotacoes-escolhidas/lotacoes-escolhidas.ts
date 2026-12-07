@@ -29,7 +29,7 @@ export class LotacoesEscolhidas implements OnInit {
     return this.lotacoes().filter(
       (l) =>
         normalizar(l.unidade).includes(termo) ||
-        l.ocupantes.some((c) => normalizar(c.nome).includes(termo))
+        [...l.ocupantes, ...l.fila].some((c) => normalizar(c.nome).includes(termo))
     );
   });
 

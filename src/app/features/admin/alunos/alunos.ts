@@ -3,17 +3,21 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Auth } from '../../../core/services/auth';
-import { mensagemDeErro } from '../../../core/auth-http';
+import { formatarSoma, mensagemDeErro } from '../../../core/auth-http';
 
 interface AlunoAdmin {
   id: number;
   situacao: 'participante' | 'observador';
   classificacao: number | null;
   posicaoSimulada: number | null;
+  notaConcurso: number;
+  notaProvao: number;
   soma: number;
   nome: string;
   matricula: string;
   tipoVaga: string;
+  turma: string | null;
+  prioridadeMinima: boolean;
   cadastrado: boolean;
   cadastradoEm: string | null;
   lotacaoAtual: string | null;
@@ -32,6 +36,7 @@ export class Alunos implements OnInit {
   private auth = inject(Auth);
   private router = inject(Router);
 
+  readonly formatarSoma = formatarSoma;
   readonly alunos = signal<AlunoAdmin[]>([]);
   readonly busca = signal('');
   readonly ocupado = signal(false);

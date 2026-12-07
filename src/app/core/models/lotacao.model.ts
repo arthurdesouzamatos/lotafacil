@@ -40,9 +40,13 @@ export interface CandidatoNaLotacao {
   nome: string;
   tipoVaga: string;
   soma: number;
+  turma: string | null;
+  prioridadeMinima: boolean;
 }
 
 /** Lotação que alguém já ocupa, com quem está dentro das vagas. */
 export interface LotacaoEscolhida extends LotacaoModel {
   ocupantes: CandidatoNaLotacao[];
+  /** Quem queria esta lotação, mas ficou de fora porque está cheia (em ordem de classificação). */
+  fila: CandidatoNaLotacao[];
 }

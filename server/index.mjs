@@ -5,10 +5,10 @@ import { join, dirname, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   db, popularSeVazio, segredo, soDigitos, cpfValido, gerarHash, conferirHash,
-  prepararSenhaAdmin, conferirSenhaAdmin, garantirObservadores, acharAluno, normalizarNome
+  prepararSenhaAdmin, conferirSenhaAdmin, garantirObservadores, garantirParticipantesExtras, marcarTurmas, aplicarRegraProvao, aplicarPrioridadeMinima, acharAluno, normalizarNome
 } from './db.mjs';
 import { calcularAlocacao } from './alocacao.mjs';
-import { classificar, posicaoSimulada } from './classificacao.mjs';
+import { classificarComPrioridade, posicaoSimulada } from './classificacao.mjs';
 import { notificar } from './notificacao.mjs';
 
 const PORTA = Number(process.env.PORT ?? 3000);
@@ -18,6 +18,10 @@ const pastaFront = join(aqui, '..', 'dist', 'lotafacil', 'browser');
 
 popularSeVazio();
 garantirObservadores();
+const participantesNovos = garantirParticipantesExtras();
+marcarTurmas();
+const rebaixados = aplicarRegraProvao();
+const comPrioridadeMinima = aplicarPrioridadeMinima();
 prepararSenhaAdmin();
 const SEGREDO = segredo();
 
@@ -71,7 +75,8 @@ function ipDe(req) {
 
 // ---------- consultas ----------
 const sqlAlunos = db.prepare(`SELECT id, situacao, classificacao, ordem_geral AS ordemGeral, tipo_vaga AS tipoVaga,
-  nome, nota_concurso AS notaConcurso, nota_provao AS notaProvao, soma, matricula FROM alunos`);
+  nome, nota_concurso AS notaConcurso, nota_provao AS notaProvao, soma, matricula, turma,
+  prioridade_minima AS prioridadeMinima FROM alunos`);
 const sqlLotacoes = db.prepare(`SELECT id, unidade, departamento, ofertadas, preenchidas, vagas
   FROM lotacoes ORDER BY departamento DESC, vagas DESC, unidade`);
 const sqlPreferencias = db.prepare('SELECT aluno_id, lotacao_id FROM preferencias ORDER BY aluno_id, ordem');
@@ -157,16 +162,17 @@ function minhaSituacao(alunoId) {
   };
 }
 
-/** Lotações que alguém ocupa, com quem está dentro das vagas (a fila não entra). */
+/** Lotações que alguém ocupa, com quem está dentro das vagas e quem está na fila. */
 function lotacoesEscolhidas() {
   const est = estado();
   const candidato = (a) => ({
-    id: a.id, classificacao: a.classificacao, nome: a.nome, tipoVaga: a.tipoVaga, soma: a.soma
+    id: a.id, classificacao: a.classificacao, nome: a.nome, tipoVaga: a.tipoVaga, soma: a.soma, turma: a.turma,
+    prioridadeMinima: Boolean(a.prioridadeMinima)
   });
   return est.lotacoes
     .map((l) => {
       const r = est.resumo.get(l.id);
-      return { ...lotacaoPublica(l, est), ocupantes: r.ocupantes.map(candidato) };
+      return { ...lotacaoPublica(l, est), ocupantes: r.ocupantes.map(candidato), fila: r.fila.map(candidato) };
     })
     .filter((l) => l.ocupantes.length > 0)
     .sort((a, b) => b.ocupadas - a.ocupadas || a.unidade.localeCompare(b.unidade, 'pt-BR'));
@@ -188,10 +194,14 @@ function alunosParaAdmin() {
       situacao: a.situacao,
       classificacao: a.classificacao,
       posicaoSimulada: a.posicaoSimulada ?? null,
+      notaConcurso: a.notaConcurso,
+      notaProvao: a.notaProvao,
       soma: a.soma,
       nome: a.nome,
       matricula: a.matricula,
       tipoVaga: a.tipoVaga,
+      turma: a.turma,
+      prioridadeMinima: Boolean(a.prioridadeMinima),
       cadastrado: Boolean(cadastro.get(a.id).cadastrado),
       cadastradoEm: cadastro.get(a.id).cadastrado_em,
       lotacaoAtual: porId.get(est.alocacaoDe.get(a.id))?.unidade ?? null,
@@ -201,7 +211,7 @@ function alunosParaAdmin() {
 
 /** Recalcula classificação e ordem geral de todos os participantes (com reserva de vagas). */
 function reclassificar() {
-  const novos = classificar(sqlAlunos.all().filter((a) => a.situacao === 'participante'));
+  const novos = classificarComPrioridade(sqlAlunos.all().filter((a) => a.situacao === 'participante'));
   const gravar = db.prepare('UPDATE alunos SET classificacao = ?, ordem_geral = ? WHERE id = ?');
   db.exec('BEGIN');
   try {
@@ -214,6 +224,8 @@ function reclassificar() {
     throw e;
   }
 }
+
+if (participantesNovos || rebaixados.length || comPrioridadeMinima) reclassificar();
 
 const sqlApagarPrefs = db.prepare('DELETE FROM preferencias WHERE aluno_id = ?');
 const sqlInserirPref = db.prepare('INSERT INTO preferencias (aluno_id, lotacao_id, ordem) VALUES (?, ?, ?)');

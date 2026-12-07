@@ -36,8 +36,24 @@ export function classificar(alunos) {
   return resultado;
 }
 
+/**
+ * Classificação em dois blocos: primeiro os aprovados; depois quem tem
+ * prioridade mínima (não passou), que fica atrás de todos os aprovados não
+ * importa a nota. Cada bloco segue a regra de `classificar`, com reserva de
+ * vagas, e o segundo continua a numeração do primeiro.
+ */
+export function classificarComPrioridade(alunos) {
+  const normais = classificar(alunos.filter((a) => !a.prioridadeMinima));
+  const minimos = classificar(alunos.filter((a) => a.prioridadeMinima)).map((a) => ({
+    ...a,
+    classificacao: a.classificacao + normais.length,
+    ordemGeral: a.ordemGeral + normais.length
+  }));
+  return [...normais, ...minimos];
+}
+
 /** Posição que um aluno de fora teria se entrasse na lista atual. */
 export function posicaoSimulada(participantes, aluno) {
   const marcado = { ...aluno, ordemGeral: null, __simulado: true };
-  return classificar([...participantes, marcado]).find((a) => a.__simulado).classificacao;
+  return classificarComPrioridade([...participantes, marcado]).find((a) => a.__simulado).classificacao;
 }

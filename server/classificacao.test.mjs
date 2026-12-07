@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { classificar, posicaoSimulada } from './classificacao.mjs';
+import { classificar, classificarComPrioridade, posicaoSimulada } from './classificacao.mjs';
 
 const ler = (f) => JSON.parse(readFileSync(new URL(`./data/${f}`, import.meta.url), 'utf8'));
 const oficiais = ler('alunos.json');
@@ -23,4 +23,17 @@ test('posição simulada dos observadores', () => {
   assert.equal(pos['Henrique26863'], 40);
   // Jose Andre (negro, 106,00) fica entre Joelison (106,25) e Joao Paulo (105,40)
   assert.equal(pos['Jose874'], 44);
+});
+
+test('prioridade mínima: quem não passou fica atrás de todos os aprovados', () => {
+  const aprovados = oficiais.map(({ classificacao, ...a }) => a);
+  // nota altíssima, mas não passou
+  const naoPassou = { nome: 'Nao Passou', matricula: 'x1', tipoVaga: 'AC', notaConcurso: 130, notaProvao: 6.9, soma: 136.9, prioridadeMinima: 1 };
+  const naoPassouNegro = { nome: 'Nao Passou Negro', matricula: 'x2', tipoVaga: 'NEGRO', notaConcurso: 90, notaProvao: 5, soma: 95, prioridadeMinima: 1 };
+  const r = classificarComPrioridade([naoPassouNegro, ...aprovados, naoPassou]);
+  // os aprovados mantêm exatamente a ordem oficial
+  for (const o of oficiais) assert.equal(r.find((a) => a.matricula === o.matricula).classificacao, o.classificacao);
+  assert.equal(r.find((a) => a.matricula === 'x1').classificacao, 45);
+  assert.equal(r.find((a) => a.matricula === 'x2').classificacao, 46);
+  assert.deepEqual(r.map((a) => a.classificacao), Array.from({ length: 46 }, (_, i) => i + 1));
 });

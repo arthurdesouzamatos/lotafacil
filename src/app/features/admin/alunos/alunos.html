@@ -8,6 +8,8 @@
         @if (totalObservadores()) {
           <br />{{ totalObservadores() }} observadores (fora da lista: acompanham, mas não escolhem).
         }
+        <br />Nomes em <span class="font-semibold text-purple-700">roxo</span>: turma complementar.
+        Nomes em <span class="font-semibold text-red-600">vermelho</span> (<span class="font-semibold text-orange-800">prioridade mínima</span>): não passou; escolhe, mas fica atrás de todos os aprovados.
       </p>
     </div>
     <button (click)="sair()" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-100">
@@ -36,6 +38,9 @@
           <th class="px-3 py-2">Class.</th>
           <th class="px-3 py-2">Nome</th>
           <th class="px-3 py-2">Nº inscrição</th>
+          <th class="px-3 py-2 text-right">Concurso</th>
+          <th class="px-3 py-2 text-right">Provão</th>
+          <th class="px-3 py-2 text-right">Soma</th>
           <th class="px-3 py-2">Senha</th>
           <th class="px-3 py-2">Lotação atual</th>
           <th class="px-3 py-2"></th>
@@ -50,10 +55,16 @@
                 <div class="text-xs text-gray-500">seria {{ a.posicaoSimulada }}º · {{ a.tipoVaga }}</div>
               } @else {
                 {{ a.classificacao }}º <span class="text-xs text-gray-500">{{ a.tipoVaga }}</span>
+                @if (a.prioridadeMinima) {
+                  <div><span class="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800">Prioridade mínima</span></div>
+                }
               }
             </td>
-            <td class="px-3 py-2 font-medium text-gray-900">{{ a.nome }}</td>
+            <td class="px-3 py-2 font-medium" [class.text-red-600]="a.prioridadeMinima" [class.text-purple-700]="!a.prioridadeMinima && a.turma === 'complementar'" [class.text-gray-900]="!a.prioridadeMinima && a.turma !== 'complementar'">{{ a.nome }}</td>
             <td class="px-3 py-2">{{ a.matricula }}</td>
+            <td class="px-3 py-2 text-right tabular-nums">{{ formatarSoma(a.notaConcurso) }}</td>
+            <td class="px-3 py-2 text-right tabular-nums">{{ formatarSoma(a.notaProvao) }}</td>
+            <td class="px-3 py-2 text-right font-semibold tabular-nums">{{ formatarSoma(a.soma) }}</td>
             <td class="px-3 py-2">
               @if (a.cadastrado) {
                 <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">Cadastrada</span>
@@ -94,7 +105,7 @@
             </td>
           </tr>
         } @empty {
-          <tr><td colspan="6" class="px-3 py-6 text-center text-gray-500">Nenhum aluno encontrado.</td></tr>
+          <tr><td colspan="9" class="px-3 py-6 text-center text-gray-500">Nenhum aluno encontrado.</td></tr>
         }
       </tbody>
     </table>

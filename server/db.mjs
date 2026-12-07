@@ -62,7 +62,11 @@ db.exec(`
     cpf_hash TEXT,
     cadastrado_em TEXT,
     -- Muda a cada reset: invalida as sessões abertas com a senha antiga.
-    versao_sessao INTEGER NOT NULL DEFAULT 0
+    versao_sessao INTEGER NOT NULL DEFAULT 0,
+    -- 'complementar' (primeira lista, Comunicado 335) ou '284' (Comunicado 284)
+    turma TEXT,
+    -- 1 = não passou: escolhe lotação, mas fica atrás de todos os aprovados
+    prioridade_minima INTEGER NOT NULL DEFAULT 0
   );
   CREATE TABLE IF NOT EXISTS lotacoes (
     id INTEGER PRIMARY KEY,
@@ -80,6 +84,14 @@ db.exec(`
     PRIMARY KEY (aluno_id, lotacao_id)
   );
 `);
+
+// Bancos criados antes da coluna "turma".
+if (!db.prepare('PRAGMA table_info(alunos)').all().some((c) => c.name === 'turma')) {
+  db.exec('ALTER TABLE alunos ADD COLUMN turma TEXT');
+}
+if (!db.prepare('PRAGMA table_info(alunos)').all().some((c) => c.name === 'prioridade_minima')) {
+  db.exec('ALTER TABLE alunos ADD COLUMN prioridade_minima INTEGER NOT NULL DEFAULT 0');
+}
 
 export const soDigitos = (s) => String(s ?? '').replace(/\D/g, '');
 
@@ -190,15 +202,86 @@ export function popularSeVazio() {
   console.log(`[seed] ${alunos.length} alunos e ${lotacoes.length} lotações carregados.`);
 }
 
-/** Inclui os observadores de data/observadores.json que ainda não estão no banco. */
-export function garantirObservadores() {
-  const observadores = JSON.parse(readFileSync(join(dataDir, 'observadores.json'), 'utf8'));
+/** Inclui as pessoas de um arquivo de data/ que ainda não estão no banco (pela inscrição). */
+function incluirDoArquivo(arquivo, situacao) {
+  const pessoas = JSON.parse(readFileSync(join(dataDir, arquivo), 'utf8'));
   const ins = db.prepare(`INSERT OR IGNORE INTO alunos
     (situacao, tipo_vaga, nome, nota_concurso, nota_provao, soma, matricula)
-    VALUES ('observador', ?, ?, ?, ?, ?, ?)`);
+    VALUES (?, ?, ?, ?, ?, ?, ?)`);
   let novos = 0;
-  for (const o of observadores) {
-    novos += Number(ins.run(o.tipoVaga, o.nome, o.notaConcurso, o.notaProvao, o.soma, String(o.matricula)).changes);
+  for (const o of pessoas) {
+    novos += Number(ins.run(situacao, o.tipoVaga, o.nome, o.notaConcurso, o.notaProvao, o.soma, String(o.matricula)).changes);
   }
-  if (novos) console.log(`[seed] ${novos} observadores incluídos.`);
+  if (novos) console.log(`[seed] ${novos} ${situacao}s incluídos de ${arquivo}.`);
+  return novos;
+}
+
+/** Inclui os observadores de data/observadores.json que ainda não estão no banco. */
+export function garantirObservadores() {
+  return incluirDoArquivo('observadores.json', 'observador');
+}
+
+/**
+ * Inclui como participantes os alunos de data/comunicado284.json (notas do
+ * concurso pelo Comunicado 170). Devolve quantos entraram; se algum entrou,
+ * a classificação precisa ser recalculada.
+ */
+export function garantirParticipantesExtras() {
+  return incluirDoArquivo('comunicado284.json', 'participante');
+}
+
+/** Nota mínima do provão para estar na lista: 70% do total (7,0 de 10). */
+export const NOTA_MINIMA_PROVAO = 7;
+
+/**
+ * Regra dos 70%: quem ficou abaixo de 7,0 no provão passa a observador e
+ * perde as escolhas. Roda uma vez só por banco, para não desfazer quem a
+ * administração incluir na lista depois. Devolve os nomes de quem mudou.
+ */
+export function aplicarRegraProvao() {
+  if (lerConfig('regra_provao_70')) return [];
+  const abaixo = db.prepare(`SELECT id, nome FROM alunos
+    WHERE situacao = 'participante' AND nota_provao < ?`).all(NOTA_MINIMA_PROVAO);
+  db.exec('BEGIN');
+  try {
+    for (const a of abaixo) {
+      db.prepare('DELETE FROM preferencias WHERE aluno_id = ?').run(a.id);
+      db.prepare(`UPDATE alunos SET situacao = 'observador', classificacao = NULL, ordem_geral = NULL
+        WHERE id = ?`).run(a.id);
+    }
+    gravarConfig('regra_provao_70', new Date().toISOString());
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+  if (abaixo.length) console.log(`[regra] ${abaixo.length} alunos abaixo de 70% no provão viraram observadores.`);
+  return abaixo.map((a) => a.nome);
+}
+
+/**
+ * Quem não passou (os observadores) passa a escolher lotação, com prioridade
+ * mínima: fica atrás de todos os aprovados. Roda uma vez só por banco.
+ * Devolve quantos mudaram.
+ */
+export function aplicarPrioridadeMinima() {
+  if (lerConfig('regra_prioridade_minima')) return 0;
+  const n = Number(db.prepare(`UPDATE alunos SET situacao = 'participante', prioridade_minima = 1
+    WHERE situacao = 'observador'`).run().changes);
+  gravarConfig('regra_prioridade_minima', new Date().toISOString());
+  if (n) console.log(`[regra] ${n} alunos que não passaram agora escolhem, com prioridade mínima.`);
+  return n;
+}
+
+/** Marca a turma de cada aluno pelo arquivo de onde ele veio. */
+export function marcarTurmas() {
+  const marcar = db.prepare('UPDATE alunos SET turma = ? WHERE matricula = ? AND turma IS NOT ?');
+  const turmas = { complementar: ['alunos.json', 'observadores.json'], 284: ['comunicado284.json'] };
+  for (const [turma, arquivos] of Object.entries(turmas)) {
+    for (const arquivo of arquivos) {
+      for (const p of JSON.parse(readFileSync(join(dataDir, arquivo), 'utf8'))) {
+        marcar.run(turma, String(p.matricula), turma);
+      }
+    }
+  }
 }
