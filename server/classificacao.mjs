@@ -37,19 +37,31 @@ export function classificar(alunos) {
 }
 
 /**
- * Classificação em dois blocos: primeiro os aprovados; depois quem tem
- * prioridade mínima (não passou), que fica atrás de todos os aprovados não
- * importa a nota. Cada bloco segue a regra de `classificar`, com reserva de
- * vagas, e o segundo continua a numeração do primeiro.
+ * Bloco do aluno na classificação final do curso (regulamento): primeiro os
+ * aprovados sem recuperação (0), depois os aprovados com recuperação em 1, 2,
+ * 3, 4 e 5 disciplinas. Quem tem prioridade mínima (não passou) vem por último.
+ */
+export const PRIORIDADE_MINIMA = 99;
+export function blocoDe(a) {
+  return a.prioridadeMinima ? PRIORIDADE_MINIMA : (a.recuperacoes ?? 0);
+}
+
+/**
+ * Classificação por blocos (veja `blocoDe`). Cada bloco segue a regra de
+ * `classificar`, pela soma e com reserva de vagas, e a numeração continua
+ * de um bloco para o seguinte: ninguém passa à frente de um bloco anterior,
+ * não importa a nota.
  */
 export function classificarComPrioridade(alunos) {
-  const normais = classificar(alunos.filter((a) => !a.prioridadeMinima));
-  const minimos = classificar(alunos.filter((a) => a.prioridadeMinima)).map((a) => ({
-    ...a,
-    classificacao: a.classificacao + normais.length,
-    ordemGeral: a.ordemGeral + normais.length
-  }));
-  return [...normais, ...minimos];
+  const blocos = [...new Set(alunos.map(blocoDe))].sort((a, b) => a - b);
+  const resultado = [];
+  for (const b of blocos) {
+    const antes = resultado.length;
+    for (const a of classificar(alunos.filter((x) => blocoDe(x) === b))) {
+      resultado.push({ ...a, classificacao: a.classificacao + antes, ordemGeral: a.ordemGeral + antes });
+    }
+  }
+  return resultado;
 }
 
 /** Posição que um aluno de fora teria se entrasse na lista atual. */

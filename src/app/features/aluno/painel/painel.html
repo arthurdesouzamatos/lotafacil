@@ -22,6 +22,11 @@
           <p class="mt-1 text-xs text-gray-500">
             Você pode escolher lotação, mas fica atrás de todos os aprovados, qualquer que seja a nota.
           </p>
+        } @else if (s.aluno.recuperacoes) {
+          <p class="mt-2 text-xs text-gray-500">
+            Pelo regulamento, primeiro vêm os aprovados sem recuperação e depois os com recuperação em 1, 2, 3, 4
+            e 5 disciplinas, cada grupo pela soma das notas.
+          </p>
         }
       }
       <dl class="mt-4 space-y-1 text-sm">
@@ -29,6 +34,9 @@
         <div class="flex justify-between"><dt class="text-gray-500">Nota concurso</dt><dd>{{ formatarSoma(s.aluno.notaConcurso) }}</dd></div>
         <div class="flex justify-between"><dt class="text-gray-500">Nota curso de formação</dt><dd>{{ formatarSoma(s.aluno.notaProvao) }}</dd></div>
         <div class="flex justify-between font-semibold"><dt>Soma</dt><dd>{{ formatarSoma(s.aluno.soma) }}</dd></div>
+        @if (s.aluno.recuperacoes) {
+          <div class="flex justify-between"><dt class="text-gray-500">Recuperação</dt><dd>{{ s.aluno.recuperacoes }} {{ s.aluno.recuperacoes === 1 ? 'disciplina' : 'disciplinas' }}</dd></div>
+        }
         <div class="flex justify-between"><dt class="text-gray-500">Nº de inscrição</dt><dd>{{ s.aluno.matricula }}</dd></div>
       </dl>
     </section>
@@ -71,11 +79,22 @@
       </div>
 
       <div class="rounded-xl bg-white p-6 shadow">
-        <h2 class="text-lg font-semibold text-gray-900">Minhas escolhas</h2>
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-lg font-semibold text-gray-900">Minhas escolhas</h2>
+          <span class="text-sm font-semibold text-blue-700">{{ s.escolhas.length }} de {{ s.maxEscolhas }}</span>
+        </div>
         <p class="mt-1 text-sm text-gray-600">
-          Em ordem de preferência. Você fica com a primeira que tiver vaga para a sua classificação;
-          nas que estão acima dela, você aguarda na fila e é transferido automaticamente quando abrir vaga.
+          Você pode escolher <strong>até {{ s.maxEscolhas }} lotações</strong>, em ordem de preferência. Você fica
+          com a primeira que tiver vaga para a sua classificação. Se a 1ª opção estiver cheia, você fica na
+          <strong>fila</strong> dela e, ao mesmo tempo, na vaga da 2ª (ou da 3ª). Só a 1ª opção tem fila:
+          se perder a vaga da 2ª, você vai para a 3ª. Abrindo vaga na 1ª, você volta para ela automaticamente.
+          Use ▲ ▼ para mudar a ordem.
         </p>
+        @if (s.escolhas.length < s.maxEscolhas) {
+          <a routerLink="/aluno/lotacoes" class="mt-2 inline-block text-sm font-semibold text-blue-700 hover:underline">
+            Escolher {{ s.escolhas.length === 0 ? 'a 1ª' : 'a ' + (s.escolhas.length + 1) + 'ª' }} opção →
+          </a>
+        }
 
         @if (erro()) {
           <p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ erro() }}</p>
@@ -86,7 +105,7 @@
             <li class="flex items-center gap-3 rounded-lg border px-3 py-2"
                 [class.border-green-300]="e.status === 'alocado'" [class.bg-green-50]="e.status === 'alocado'"
                 [class.opacity-60]="e.status === 'reserva'">
-              <span class="w-6 text-center font-bold text-gray-400">{{ i + 1 }}</span>
+              <span class="w-8 shrink-0 text-center text-sm font-bold text-gray-400">{{ i + 1 }}ª</span>
               <div class="flex-1">
                 <div class="font-medium text-gray-900">{{ e.lotacao.unidade }}</div>
                 <div class="text-xs text-gray-500">
@@ -96,6 +115,7 @@
                       <span class="font-semibold text-amber-700">{{ e.posicaoFila }}º na fila</span>
                       · corte atual {{ e.lotacao.corte?.classificacao }}º
                     }
+                    @case ('cheia') { <span class="font-semibold text-orange-700">Cheia agora</span> · só a 1ª opção tem fila }
                     @case ('reserva') { Reserva — só vale se você perder as opções acima }
                   }
                 </div>

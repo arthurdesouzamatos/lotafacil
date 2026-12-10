@@ -1,3 +1,6 @@
+@if (telaPublica()) {
+  <router-outlet />
+} @else {
 <header class="bg-blue-700 text-white">
   <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4">
     <a routerLink="/" class="text-xl font-bold">LotaFácil</a>
@@ -36,3 +39,5 @@
 <footer class="mt-10 border-t py-6 text-center text-sm text-gray-500">
   LotaFácil — escolha sua lotação por ordem de classificação
 </footer>
+}
+

@@ -6,12 +6,13 @@ export interface Corte {
 
 /**
  * - alocado: é a lotação atual do aluno
- * - fila: o aluno quer esta lotação e está aguardando vaga
+ * - fila: é a 1ª opção do aluno, está cheia, e ele aguarda vaga na fila
+ * - cheia: 2ª ou 3ª opção acima da atual, mas cheia (só a 1ª opção tem fila)
  * - reserva: está na lista do aluno, mas abaixo da lotação atual (inativa)
  * - livre: o aluno não escolheu esta lotação
  * - observador: o aluno só acompanha; mostra a simulação, sem ações
  */
-export type StatusLotacao = 'alocado' | 'fila' | 'reserva' | 'livre' | 'observador';
+export type StatusLotacao = 'alocado' | 'fila' | 'cheia' | 'reserva' | 'livre' | 'observador';
 
 export interface SituacaoNaLotacao {
   status: StatusLotacao;
@@ -19,6 +20,8 @@ export interface SituacaoNaLotacao {
   posicaoFila?: number;
   /** Para "livre" e "observador": posição na fila caso escolha agora (ausente = entraria direto). */
   posicaoFilaSeEscolher?: number;
+  /** Para "livre": que opção ela seria se escolhesse agora (null = já escolheu o máximo). */
+  proximaOpcao?: number | null;
 }
 
 export interface LotacaoModel {

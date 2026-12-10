@@ -59,13 +59,30 @@ A senha do admin vem da variável `LOTAFACIL_ADMIN_SENHA`. Sem ela, uma senha al
 
 A regra de classificação (`server/classificacao.mjs`) é testada contra a lista oficial: reproduz exatamente as 44 posições.
 
+## Versão estática (GitHub Pages)
+
+O site não está mais hospedado no notebook. A pasta `docs/` guarda uma página
+estática (`docs/index.html`) com o resultado final das lotações escolhidas,
+sem login, fila, notas ou classificação. Ela é publicada pelo GitHub Pages
+(Settings → Pages → Branch `main`, pasta `/docs`).
+
+## Página pública
+
+`/publico` mostra a qualquer pessoa, sem login, as lotações já escolhidas e os nomes de quem está dentro da vaga, em ordem alfabética. Não mostra fila, notas nem classificação. A página aparece sem o cabeçalho do sistema, tem um botão para fazer login e se atualiza sozinha a cada 30 segundos. Os dados vêm de `GET /api/publico/escolhidas`, a única rota de dados aberta sem login.
+
 ## Regra de alocação
 
-- A prioridade de escolha é a **classificação com reserva de vagas**.
-- Cada aluno tem uma lista de lotações em ordem de preferência. Do 1º ao último colocado, cada um fica com a primeira lotação da lista que ainda tem vaga.
-- Lotação cheia com gente mais bem classificada: o aluno entra na **fila** dela. Quando alguém desiste ou troca, a vaga vai para o próximo da fila (em cascata).
+- A prioridade de escolha é a **classificação com reserva de vagas**, na ordem do regulamento do curso: "primeiramente classificados os aprovados sem recuperação, em seguida, os aprovados com recuperação em uma, duas, três, quatro e cinco disciplinas". Os blocos são:
+  1. turma complementar (aprovados sem recuperação);
+  2. turma do 284 com recuperação em 1 disciplina, depois em 2, 3, 4 e 5. Recuperação é nota abaixo de 7 na disciplina; o número vem das notas do Comunicado 284 (`recuperacoes` em `comunicado284.json`);
+  3. prioridade mínima (quem não passou), por último.
+
+  Dentro de cada bloco, a ordem é pela soma, com reserva de vagas, e a numeração continua de um bloco para o seguinte (`classificarComPrioridade` em `server/classificacao.mjs`).
+- Cada aluno escolhe **até 3 lotações**, em ordem de preferência (1ª, 2ª e 3ª opção). Do 1º ao último colocado, cada um fica com a primeira opção que ainda tem vaga.
+- **Só a 1ª opção tem fila.** Se a 1ª estiver cheia, o aluno fica na fila dela e, ao mesmo tempo, na vaga da 2ª (ou da 3ª, se a 2ª também estiver cheia). Quem perde a vaga da 2ª não entra na fila dela: desce para a 3ª. Abrindo vaga na 1ª, ele volta para ela.
+- Tudo é recalculado pela classificação a cada mudança. Por isso, se a vaga da 2ª reabrir e ele for o melhor classificado que a quer, ele volta para ela.
 - **Nota de corte** = classificação (e soma) de quem ocupa a última vaga. Quem está acima do corte entra direto, e quem estava na última vaga vai para a fila.
-- **Troca**: quem já tem lotação pode pedir outra. O pedido entra acima da lotação atual, então o aluno mantém a vaga até a troca acontecer.
+- Na página de lotações, "Escolher" adiciona a lotação como a próxima opção. **Troca**: na página "Trocar lotação", a lotação pedida entra como 1ª opção, e o aluno mantém a vaga atual até a troca acontecer.
 
 ## Testes
 

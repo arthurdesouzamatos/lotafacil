@@ -8,12 +8,14 @@ import { TrocarLotacao } from './features/aluno/trocar-lotacao/trocar-lotacao';
 import { LotacoesEscolhidas } from './features/aluno/lotacoes-escolhidas/lotacoes-escolhidas';
 import { Painel as AdminPainel } from './features/admin/painel/painel';
 import { Alunos as AdminAlunos } from './features/admin/alunos/alunos';
+import { Publico } from './features/publico/publico';
 import { adminGuard, authGuard } from './core/auth-http';
 
 export const routes: Routes = [
   { path: '', component: Home },
   { path: 'login', component: Login },
   { path: 'cadastrar-senha', component: CadastrarSenha },
+  { path: 'publico', component: Publico },
 
   {
     path: 'aluno',

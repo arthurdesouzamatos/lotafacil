@@ -1,14 +1,21 @@
 /**
  * Regra de alocação (prioridade pela classificação com reserva de vagas).
  *
- * Cada aluno tem uma lista ordenada de lotações desejadas. Os alunos são
+ * Cada aluno escolhe até 3 lotações, em ordem de preferência. Os alunos são
  * processados do 1º ao último colocado; cada um fica com a primeira lotação
- * da sua lista que ainda tem vaga. Quem não coube numa lotação que está
- * acima da sua atual na lista fica na FILA dela, ordenada pela classificação.
+ * da sua lista que ainda tem vaga.
+ *
+ * Só a 1ª opção tem FILA: quem não coube nela fica na fila dela (ordenada pela
+ * classificação) e, ao mesmo tempo, dentro da vaga da 2ª opção, ou da 3ª, se a
+ * 2ª estiver cheia. Na 2ª e na 3ª opção não há fila: quem perde a vaga numa
+ * delas desce para a seguinte.
  *
  * Como tudo é recalculado a cada mudança, quando alguém desiste ou troca,
  * a vaga liberada vai automaticamente para o próximo da fila (em cascata).
  */
+/** Quantas lotações cada pessoa pode escolher. */
+export const MAX_ESCOLHAS = 3;
+
 export function calcularAlocacao(alunos, lotacoes, preferencias) {
   const vagas = new Map(lotacoes.map((l) => [l.id, l.vagas]));
   const ocupantes = new Map(lotacoes.map((l) => [l.id, []]));
@@ -27,8 +34,8 @@ export function calcularAlocacao(alunos, lotacoes, preferencias) {
         alocacaoDe.set(aluno.id, lotacaoId);
         break;
       }
-      // lotação cheia e o aluno a quer mais do que qualquer coisa abaixo: fila
-      filas.get(lotacaoId).push(aluno);
+      // 1ª opção cheia: entra na fila dela e tenta a próxima opção
+      if (lotacaoId === lista[0]) filas.get(lotacaoId).push(aluno);
     }
   }
 

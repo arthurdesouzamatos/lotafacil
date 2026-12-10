@@ -27,4 +27,6 @@ export interface AlunoModel {
   turma: Turma | null;
   /** Não passou: escolhe lotação, mas fica atrás de todos os aprovados. */
   prioridadeMinima?: boolean | number;
+  /** Em quantas disciplinas do curso ficou abaixo de 7 (recuperação). 0 = aprovado direto. */
+  recuperacoes?: number;
 }

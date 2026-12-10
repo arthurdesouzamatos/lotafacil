@@ -18,12 +18,22 @@
         simula o que aconteceria se você fosse o <strong>{{ s.aluno.posicaoSimulada }}º</strong>.
       </div>
       } @else {
-      <div class="rounded-lg bg-blue-50 px-4 py-2 text-sm text-blue-900">
+      <div class="max-w-sm rounded-lg bg-blue-50 px-4 py-2 text-sm text-blue-900">
+        <p class="font-semibold">
+          Você pode escolher até {{ s.maxEscolhas }} lotações
+          ({{ s.escolhas.length }} de {{ s.maxEscolhas }} escolhidas).
+        </p>
+        <p class="mt-1 text-xs">
+          Escolha na ordem de preferência: 1ª, 2ª e 3ª opção. Se a 1ª estiver cheia, você fica na fila dela e,
+          ao mesmo tempo, na vaga da 2ª (ou da 3ª). Só a 1ª opção tem fila. Abrindo vaga na 1ª, você volta para ela.
+        </p>
+        <p class="mt-2">
         Você é o <strong>{{ s.aluno.classificacao }}º</strong> na ordem de escolha
         @if (s.lotacaoAtual) {
           · lotação atual: <strong>{{ s.lotacaoAtual.unidade }}</strong>
           (<a routerLink="/aluno/trocar" class="underline">trocar</a>)
         }
+        </p>
       </div>
       }
     }
@@ -42,7 +52,7 @@
     } @else {
       <app-tabela-lotacoes
         [lotacoes]="lotacoes()"
-        [modo]="alunoService.situacao()?.lotacaoAtual ? 'trocar' : 'escolher'"
+        modo="escolher"
         [ocupado]="bloqueado()"
         (acao)="executar($event)"
       />

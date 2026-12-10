@@ -39,8 +39,11 @@
     @case ('fila') {
       <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">{{ s?.posicaoFila }}º na fila</span>
     }
+    @case ('cheia') {
+      <span class="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800" title="Só a 1ª opção tem fila">{{ s?.ordem }}ª opção · cheia</span>
+    }
     @case ('reserva') {
-      <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">Opção {{ s?.ordem }} (reserva)</span>
+      <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">{{ s?.ordem }}ª opção (reserva)</span>
     }
     @case ('observador') {
       @if (s?.posicaoFilaSeEscolher) {
@@ -50,7 +53,15 @@
       }
     }
     @default {
-      @if (s?.posicaoFilaSeEscolher) {
+      @if (s?.proximaOpcao === null) {
+        <span class="text-xs text-gray-500">Você já tem 3 opções</span>
+      } @else if (modo() === 'escolher' && s?.proximaOpcao && s.proximaOpcao > 1) {
+        @if (s?.posicaoFilaSeEscolher) {
+          <span class="text-xs text-gray-600">Cheia · seria sua {{ s?.proximaOpcao }}ª opção (sem fila)</span>
+        } @else {
+          <span class="text-xs text-gray-600">Seria sua {{ s?.proximaOpcao }}ª opção</span>
+        }
+      } @else if (s?.posicaoFilaSeEscolher) {
         <span class="text-xs text-gray-600">Ficaria em {{ s?.posicaoFilaSeEscolher }}º na fila</span>
       } @else {
         <span class="text-xs text-green-700">Você entra direto</span>
@@ -64,13 +75,18 @@
   @if (s?.status === 'livre') {
     <button
       (click)="acao.emit({ tipo: 'escolher', lotacao: l })"
-      [disabled]="ocupado()"
+      [disabled]="ocupado() || s?.proximaOpcao === null"
+      [title]="s?.proximaOpcao === null ? 'Você pode escolher até 3 lotações. Remova uma para escolher outra.' : ''"
       class="w-full rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 md:w-auto md:py-1.5 md:text-xs"
     >
-      @if (s?.posicaoFilaSeEscolher) {
+      @if (s?.proximaOpcao === null) {
+        Limite de 3
+      } @else if (modo() === 'escolher' && s?.proximaOpcao && s.proximaOpcao > 1) {
+        Escolher como {{ s?.proximaOpcao }}ª opção
+      } @else if (s?.posicaoFilaSeEscolher) {
         Entrar na fila
       } @else {
-        {{ modo() === 'trocar' ? 'Trocar para esta' : 'Escolher' }}
+        {{ modo() === 'trocar' ? 'Trocar para esta' : 'Escolher como 1ª opção' }}
       }
     </button>
   } @else if (s?.status === 'alocado') {
@@ -81,7 +97,7 @@
     >
       Desistir
     </button>
-  } @else if (s?.status === 'fila' || s?.status === 'reserva') {
+  } @else if (s?.status === 'fila' || s?.status === 'cheia' || s?.status === 'reserva') {
     <button
       (click)="acao.emit({ tipo: 'remover', lotacao: l })"
       [disabled]="ocupado()"

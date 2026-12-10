@@ -66,7 +66,9 @@ db.exec(`
     -- 'complementar' (primeira lista, Comunicado 335) ou '284' (Comunicado 284)
     turma TEXT,
     -- 1 = não passou: escolhe lotação, mas fica atrás de todos os aprovados
-    prioridade_minima INTEGER NOT NULL DEFAULT 0
+    prioridade_minima INTEGER NOT NULL DEFAULT 0,
+    -- em quantas disciplinas do curso ficou abaixo de 7 (recuperação); 0 = aprovado direto
+    recuperacoes INTEGER NOT NULL DEFAULT 0
   );
   CREATE TABLE IF NOT EXISTS lotacoes (
     id INTEGER PRIMARY KEY,
@@ -91,6 +93,9 @@ if (!db.prepare('PRAGMA table_info(alunos)').all().some((c) => c.name === 'turma
 }
 if (!db.prepare('PRAGMA table_info(alunos)').all().some((c) => c.name === 'prioridade_minima')) {
   db.exec('ALTER TABLE alunos ADD COLUMN prioridade_minima INTEGER NOT NULL DEFAULT 0');
+}
+if (!db.prepare('PRAGMA table_info(alunos)').all().some((c) => c.name === 'recuperacoes')) {
+  db.exec('ALTER TABLE alunos ADD COLUMN recuperacoes INTEGER NOT NULL DEFAULT 0');
 }
 
 export const soDigitos = (s) => String(s ?? '').replace(/\D/g, '');
@@ -284,4 +289,11 @@ export function marcarTurmas() {
       }
     }
   }
+  // Recuperação: nº de disciplinas abaixo de 7 (só a turma do 284 tem esse dado).
+  const rec = db.prepare('UPDATE alunos SET recuperacoes = ? WHERE matricula = ? AND recuperacoes IS NOT ?');
+  let mudou = 0;
+  for (const p of JSON.parse(readFileSync(join(dataDir, 'comunicado284.json'), 'utf8'))) {
+    mudou += Number(rec.run(p.recuperacoes ?? 0, String(p.matricula), p.recuperacoes ?? 0).changes);
+  }
+  return mudou;
 }

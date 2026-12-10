@@ -7,7 +7,7 @@ import {
   db, popularSeVazio, segredo, soDigitos, cpfValido, gerarHash, conferirHash,
   prepararSenhaAdmin, conferirSenhaAdmin, garantirObservadores, garantirParticipantesExtras, marcarTurmas, aplicarRegraProvao, aplicarPrioridadeMinima, acharAluno, normalizarNome
 } from './db.mjs';
-import { calcularAlocacao } from './alocacao.mjs';
+import { calcularAlocacao, MAX_ESCOLHAS } from './alocacao.mjs';
 import { classificarComPrioridade, posicaoSimulada } from './classificacao.mjs';
 import { notificar } from './notificacao.mjs';
 
@@ -19,7 +19,7 @@ const pastaFront = join(aqui, '..', 'dist', 'lotafacil', 'browser');
 popularSeVazio();
 garantirObservadores();
 const participantesNovos = garantirParticipantesExtras();
-marcarTurmas();
+const recuperacoesMudaram = marcarTurmas();
 const rebaixados = aplicarRegraProvao();
 const comPrioridadeMinima = aplicarPrioridadeMinima();
 prepararSenhaAdmin();
@@ -76,7 +76,7 @@ function ipDe(req) {
 // ---------- consultas ----------
 const sqlAlunos = db.prepare(`SELECT id, situacao, classificacao, ordem_geral AS ordemGeral, tipo_vaga AS tipoVaga,
   nome, nota_concurso AS notaConcurso, nota_provao AS notaProvao, soma, matricula, turma,
-  prioridade_minima AS prioridadeMinima FROM alunos`);
+  prioridade_minima AS prioridadeMinima, recuperacoes FROM alunos`);
 const sqlLotacoes = db.prepare(`SELECT id, unidade, departamento, ofertadas, preenchidas, vagas
   FROM lotacoes ORDER BY departamento DESC, vagas DESC, unidade`);
 const sqlPreferencias = db.prepare('SELECT aluno_id, lotacao_id FROM preferencias ORDER BY aluno_id, ordem');
@@ -117,13 +117,21 @@ function situacao(aluno, lotacao, est) {
   if (est.alocacaoDe.get(aluno.id) === lotacao.id) return { status: 'alocado', ordem: ordem + 1 };
   const naFila = r.fila.findIndex((a) => a.id === aluno.id);
   if (naFila >= 0) return { status: 'fila', ordem: ordem + 1, posicaoFila: naFila + 1 };
-  if (ordem >= 0) return { status: 'reserva', ordem: ordem + 1 };
+  if (ordem >= 0) {
+    // Acima da atual (ou sem lotação), mas cheia: 2ª ou 3ª opção não tem fila.
+    const atual = lista.indexOf(est.alocacaoDe.get(aluno.id));
+    if (atual < 0 || ordem < atual) return { status: 'cheia', ordem: ordem + 1 };
+    return { status: 'reserva', ordem: ordem + 1 };
+  }
 
-  // Não escolheu: o que aconteceria se escolhesse agora?
+  // Não escolheu: o que aconteceria se escolhesse agora? A posição na fila
+  // vale se ela entrar como 1ª opção; proximaOpcao diz qual opção ela seria
+  // (null = já escolheu o máximo).
+  const proximaOpcao = lista.length < MAX_ESCOLHAS ? lista.length + 1 : null;
   const cheia = r.ocupantes.length >= lotacao.vagas;
-  if (!cheia || aluno.classificacao < r.corte.classificacao) return { status: 'livre' };
+  if (!cheia || aluno.classificacao < r.corte.classificacao) return { status: 'livre', proximaOpcao };
   const aFrente = r.fila.filter((a) => a.classificacao < aluno.classificacao).length;
-  return { status: 'livre', posicaoFilaSeEscolher: aFrente + 1 };
+  return { status: 'livre', proximaOpcao, posicaoFilaSeEscolher: aFrente + 1 };
 }
 
 function lotacaoPublica(l, est) {
@@ -157,6 +165,7 @@ function minhaSituacao(alunoId) {
   return {
     aluno,
     totalAlunos: est.alunos.length,
+    maxEscolhas: MAX_ESCOLHAS,
     lotacaoAtual: atualId ? lotacaoPublica(porId.get(atualId), est) : null,
     escolhas
   };
@@ -176,6 +185,25 @@ function lotacoesEscolhidas() {
     })
     .filter((l) => l.ocupantes.length > 0)
     .sort((a, b) => b.ocupadas - a.ocupadas || a.unidade.localeCompare(b.unidade, 'pt-BR'));
+}
+
+/**
+ * Versão pública das lotações escolhidas (sem login): só a unidade, as vagas e
+ * os nomes de quem está dentro da vaga, em ordem alfabética, para não revelar
+ * a classificação. Sem fila, notas ou classificação.
+ */
+function lotacoesPublicas() {
+  const est = estado();
+  return est.lotacoes
+    .map((l) => ({
+      id: l.id,
+      unidade: l.unidade,
+      departamento: l.departamento,
+      vagas: l.vagas,
+      nomes: est.resumo.get(l.id).ocupantes.map((a) => a.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'))
+    }))
+    .filter((l) => l.nomes.length > 0)
+    .sort((a, b) => a.unidade.localeCompare(b.unidade, 'pt-BR'));
 }
 
 function alunosParaAdmin() {
@@ -202,6 +230,7 @@ function alunosParaAdmin() {
       tipoVaga: a.tipoVaga,
       turma: a.turma,
       prioridadeMinima: Boolean(a.prioridadeMinima),
+      recuperacoes: a.recuperacoes,
       cadastrado: Boolean(cadastro.get(a.id).cadastrado),
       cadastradoEm: cadastro.get(a.id).cadastrado_em,
       lotacaoAtual: porId.get(est.alocacaoDe.get(a.id))?.unidade ?? null,
@@ -225,7 +254,7 @@ function reclassificar() {
   }
 }
 
-if (participantesNovos || rebaixados.length || comPrioridadeMinima) reclassificar();
+if (participantesNovos || rebaixados.length || comPrioridadeMinima || recuperacoesMudaram) reclassificar();
 
 const sqlApagarPrefs = db.prepare('DELETE FROM preferencias WHERE aluno_id = ?');
 const sqlInserirPref = db.prepare('INSERT INTO preferencias (aluno_id, lotacao_id, ordem) VALUES (?, ?, ?)');
@@ -352,7 +381,9 @@ function validarLista(ids) {
   if (new Set(ids).size !== ids.length) throw new ErroHttp(400, 'Lotação repetida na lista.');
   const existentes = new Set(sqlLotacoes.all().map((l) => l.id));
   if (!ids.every((id) => existentes.has(id))) throw new ErroHttp(404, 'Lotação não encontrada.');
+  if (ids.length > MAX_ESCOLHAS) throw new ErroHttp(409, MSG_LIMITE);
 }
+const MSG_LIMITE = `Você pode escolher até ${MAX_ESCOLHAS} lotações. Remova uma para escolher outra.`;
 
 async function api(req, res, caminho) {
   const metodo = req.method;
@@ -455,6 +486,9 @@ async function api(req, res, caminho) {
     throw new ErroHttp(404, 'Rota não encontrada.');
   }
 
+  // Página pública: qualquer pessoa vê, sem login.
+  if (metodo === 'GET' && caminho === '/api/publico/escolhidas') return responder(res, 200, lotacoesPublicas());
+
   const alunoId = exigirAluno(req);
 
   if (metodo !== 'GET' && caminho.startsWith('/api/escolhas')) {
@@ -476,16 +510,15 @@ async function api(req, res, caminho) {
     return responder(res, 200, minhaSituacao(alunoId));
   }
 
-  // Escolhe uma lotação / entra na fila. Ela entra ACIMA da lotação atual,
-  // ou seja: "prefiro esta à que tenho hoje". Sem lotação, vai para o fim.
+  // Escolhe uma lotação. Por padrão ela entra como a próxima opção (1ª, 2ª
+  // ou 3ª); com comoPrimeira (pedido de troca) ela entra como 1ª opção.
   if (metodo === 'POST' && caminho === '/api/escolhas') {
-    const { lotacaoId } = await lerCorpo(req);
+    const { lotacaoId, comoPrimeira } = await lerCorpo(req);
     const est = estado();
     const lista = [...(est.preferencias.get(alunoId) ?? [])];
     if (lista.includes(lotacaoId)) throw new ErroHttp(409, 'Você já escolheu esta lotação.');
-    const atual = est.alocacaoDe.get(alunoId);
-    const pos = atual ? lista.indexOf(atual) : lista.length;
-    lista.splice(pos, 0, lotacaoId);
+    if (lista.length >= MAX_ESCOLHAS) throw new ErroHttp(409, MSG_LIMITE);
+    lista.splice(comoPrimeira ? 0 : lista.length, 0, lotacaoId);
     validarLista(lista);
     mudarEAvisar(alunoId, () => salvarLista(alunoId, lista));
     return responder(res, 200, minhaSituacao(alunoId));

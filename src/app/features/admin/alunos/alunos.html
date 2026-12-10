@@ -9,7 +9,8 @@
           <br />{{ totalObservadores() }} observadores (fora da lista: acompanham, mas não escolhem).
         }
         <br />Nomes em <span class="font-semibold text-purple-700">roxo</span>: turma complementar.
-        Nomes em <span class="font-semibold text-red-600">vermelho</span> (<span class="font-semibold text-orange-800">prioridade mínima</span>): não passou; escolhe, mas fica atrás de todos os aprovados.
+        Ordem do regulamento: primeiro quem passou sem recuperação; depois quem tem recuperação em 1, 2, 3... disciplinas.
+        <br />Nomes em <span class="font-semibold text-red-600">vermelho</span> (<span class="font-semibold text-orange-800">prioridade mínima</span>): não passou; escolhe, mas fica atrás de todos os aprovados.
       </p>
     </div>
     <button (click)="sair()" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-100">
@@ -57,6 +58,8 @@
                 {{ a.classificacao }}º <span class="text-xs text-gray-500">{{ a.tipoVaga }}</span>
                 @if (a.prioridadeMinima) {
                   <div><span class="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800">Prioridade mínima</span></div>
+                } @else if (a.recuperacoes) {
+                  <div class="text-xs text-gray-500">recuperação: {{ a.recuperacoes }} disc.</div>
                 }
               }
             </td>

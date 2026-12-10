@@ -18,6 +18,7 @@ interface AlunoAdmin {
   tipoVaga: string;
   turma: string | null;
   prioridadeMinima: boolean;
+  recuperacoes: number;
   cadastrado: boolean;
   cadastradoEm: string | null;
   lotacaoAtual: string | null;

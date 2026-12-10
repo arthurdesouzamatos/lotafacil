@@ -15,9 +15,10 @@ export class Aluno {
   }
 
   /** Escolhe uma lotação ou entra na fila dela (fica acima da lotação atual). */
-  escolher(lotacaoId: number): Observable<SituacaoAluno> {
+  /** Entra como a próxima opção; com comoPrimeira (pedido de troca), como 1ª opção. */
+  escolher(lotacaoId: number, comoPrimeira = false): Observable<SituacaoAluno> {
     return this.http
-      .post<SituacaoAluno>('/api/escolhas', { lotacaoId })
+      .post<SituacaoAluno>('/api/escolhas', { lotacaoId, comoPrimeira })
       .pipe(tap((s) => this.situacao.set(s)));
   }
 

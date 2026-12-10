@@ -1,5 +1,7 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Auth } from './core/services/auth';
 
 @Component({
@@ -11,6 +13,15 @@ import { Auth } from './core/services/auth';
 export class App {
   protected auth = inject(Auth);
   private router = inject(Router);
+
+  /** A página pública aparece sozinha, sem o cabeçalho e o rodapé do sistema. */
+  protected readonly telaPublica = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map((e) => (e as NavigationEnd).urlAfterRedirects.startsWith('/publico'))
+    ),
+    { initialValue: location.pathname.startsWith('/publico') }
+  );
 
   sair(): void {
     const eraAdmin = this.auth.visualizando() !== null;

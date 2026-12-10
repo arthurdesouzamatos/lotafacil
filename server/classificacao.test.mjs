@@ -37,3 +37,25 @@ test('prioridade mínima: quem não passou fica atrás de todos os aprovados', (
   assert.equal(r.find((a) => a.matricula === 'x2').classificacao, 46);
   assert.deepEqual(r.map((a) => a.classificacao), Array.from({ length: 46 }, (_, i) => i + 1));
 });
+
+test('regulamento: sem recuperação primeiro, depois recuperação em 1, 2... disciplinas; prioridade mínima por último', () => {
+  const p = (matricula, soma, extra = {}) => ({ nome: matricula, matricula, tipoVaga: 'AC', notaConcurso: soma - 8, notaProvao: 8, soma, ...extra });
+  const alunos = [
+    p('rec2-alta', 130, { recuperacoes: 2 }),
+    p('min-altissima', 140, { recuperacoes: 1, prioridadeMinima: 1 }),
+    p('rec1-a', 125, { recuperacoes: 1 }),
+    p('sem-rec-baixa', 100),
+    p('rec1-b', 120, { recuperacoes: 1 }),
+    p('sem-rec-alta', 110, { recuperacoes: 0 })
+  ];
+  const ordem = classificarComPrioridade(alunos).map((a) => a.matricula);
+  assert.deepEqual(ordem, ['sem-rec-alta', 'sem-rec-baixa', 'rec1-a', 'rec1-b', 'rec2-alta', 'min-altissima']);
+});
+
+test('reserva de vagas vale dentro de cada bloco', () => {
+  const p = (matricula, soma, tipoVaga, recuperacoes) => ({ nome: matricula, matricula, tipoVaga, notaConcurso: soma - 8, notaProvao: 8, soma, recuperacoes });
+  const bloco1 = [p('a1', 120, 'AC', 1), p('a2', 119, 'AC', 1), p('a3', 118, 'AC', 1), p('n1', 100, 'NEGRO', 1)];
+  const r = classificarComPrioridade([p('s1', 90, 'AC', 0), ...bloco1]);
+  // s1 é o 1º (bloco sem recuperação); no bloco seguinte, a 3ª posição do bloco é de cota negro
+  assert.deepEqual(r.map((a) => a.matricula), ['s1', 'a1', 'a2', 'n1', 'a3']);
+});

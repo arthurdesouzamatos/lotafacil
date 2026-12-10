@@ -10,6 +10,9 @@ import { TabelaLotacoes } from '../../../shared/tabela-lotacoes/tabela-lotacoes'
   templateUrl: './trocar-lotacao.html'
 })
 export class TrocarLotacao extends EscolherLotacao {
+  /** Pedido de troca: a lotação entra como 1ª opção. */
+  protected override comoPrimeira = true;
+
   readonly pedidos = computed(
     () => this.alunoService.situacao()?.escolhas.filter((e) => e.status === 'fila') ?? []
   );
